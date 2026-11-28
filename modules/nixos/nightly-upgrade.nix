@@ -52,10 +52,10 @@
 }: let
   repo = "/home/rik/Projects/nostrum/nostrum-config";
   user = "rik";
-  # Delivered as rik+datum-build@panix.com, which procmail sorts on. The
+  # Delivered as rik+nostrum-build@panix.com, which procmail sorts on. The
   # failure alert (status-email-alert@, backups.nix) routes this unit to the
   # same address. Sender stays rik@panix.com: panix rejects a mismatched one.
-  mailTo = "datum-build@rik.users.panix.com";
+  mailTo = "nostrum-build@rik.users.panix.com";
   mailFrom = "rik@panix.com";
 
   # Temporary pins that wait on a nixpkgs PR: input name -> PR number.
@@ -81,7 +81,7 @@
     # headers. A failed send is logged, never fatal: the night's work is
     # already done by the time it's reported.
     send_mail() {
-      { printf 'From: datum systemd <%s>\nTo: %s\nSubject: [datum] %s\n\n' \
+      { printf 'From: nostrum systemd <%s>\nTo: %s\nSubject: [nostrum] %s\n\n' \
           "${mailFrom}" "${mailTo}" "$1"
         cat
       } | msmtp --account=default ${mailTo} || echo "warning: mail not sent"
@@ -90,7 +90,7 @@
     skip() {
       echo "SKIPPED: $1"
       send_mail "nightly update skipped: $1" <<EOF
-    The nightly flake update on datum did not run: $1.
+    The nightly flake update on nostrum did not run: $1.
     Nothing was changed. Once the cause is dealt with (for uncommitted
     work: commit or stash), either wait for tomorrow night or run:
     sudo systemctl start nixos-nightly-upgrade.service
@@ -98,7 +98,7 @@
       exit 0
     }
 
-    systemd-ac-power || skip "datum is on battery"
+    systemd-ac-power || skip "nostrum is on battery"
 
     branch=$(git_ symbolic-ref --short HEAD 2>/dev/null || echo "(detached)")
     [ "$branch" = main ] || skip "repo is on $branch, not main"
@@ -233,7 +233,7 @@
       subject="$subject; pinned inputs need a look"
     fi
     {
-      echo "Nightly flake update on datum, $(date '+%F %R')."
+      echo "Nightly flake update on nostrum, $(date '+%F %R')."
       echo
       echo "Built:  $out"
       if [ "$prev" = "$out" ]; then

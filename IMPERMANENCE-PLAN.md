@@ -201,7 +201,7 @@ What was done:
 1. Flake input `preservation` (github:nix-community/preservation, no
    inputs of its own), imported in `hosts/datum/default.nix`.
 2. `modules/nixos/impermanence.nix` with the preserve list and a
-   `datum.impermanence.enable` option, set in the host file. The
+   `nostrum.impermanence.enable` option, set in the host file. The
    `wipe` option comes with stage 3, where it has something to switch.
 3. rustic's cache moved to `/var/cache/rustic` first (backups.nix,
    24c2640), so `/root` holds nothing to preserve. Persisting
@@ -252,7 +252,7 @@ preservation's own rules, journal history intact. The code differs from the
 sketch below in a few ways; `modules/nixos/impermanence.nix` is the
 reference:
 
-- The option is `datum.impermanence.wipe`, set in `hosts/datum/default.nix`.
+- The option is `nostrum.impermanence.wipe`, set in `hosts/datum/default.nix`.
 - The unit names its old roots in UTC (`@-YYYYmmddTHHMMSSZ`) and fails
   safe: nothing requires it, and if creating the new @ fails it moves the
   old one back, so a failed wipe boots the old root.
@@ -271,7 +271,7 @@ and caches, which is what the next wipe should throw away.
 
 ## The original sketch
 
-The initrd unit, enabled by `datum.impermanence.wipe`. It is ordered after
+The initrd unit, enabled by `nostrum.impermanence.wipe`. It is ordered after
 the LUKS unlock and before `/sysroot` is mounted:
 
     boot.initrd.systemd.services.rollback-root = {
@@ -343,7 +343,7 @@ the passphrase):
 then boot a generation without the wipe. The initrd emergency shell is
 locked, so don't count on it.
 
-Revert: set `datum.impermanence.wipe = false`. Preservation keeps working
+Revert: set `nostrum.impermanence.wipe = false`. Preservation keeps working
 without the wipe.
 
 # Stage 4: backups and cleanup (done 2026-11-11)

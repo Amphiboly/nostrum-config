@@ -36,7 +36,7 @@
   pkgs,
   ...
 }: let
-  cfg = config.datum.impermanence;
+  cfg = config.nostrum.impermanence;
 
   dir = directory: mode: {inherit directory mode;};
   dirOwned = directory: mode: user: {
@@ -69,7 +69,7 @@
   luksDevice = "/dev/mapper/crypted";
   oldRootsKeepDays = 14;
 in {
-  options.datum.impermanence = {
+  options.nostrum.impermanence = {
     enable =
       lib.mkEnableOption "preserving system state from /persist (IMPERMANENCE-PLAN.md)";
     wipe = lib.mkEnableOption ''

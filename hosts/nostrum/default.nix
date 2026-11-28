@@ -94,7 +94,7 @@
   # IMPERMANENCE-PLAN.md: state preserved from /persist (stage 2, since
   # 2026-11-09), and / wiped at every boot (stage 3, since 2026-11-11).
   # Setting wipe to false stops the wiping and keeps the preservation.
-  datum.impermanence = {
+  nostrum.impermanence = {
     enable = true;
     wipe = true;
   };

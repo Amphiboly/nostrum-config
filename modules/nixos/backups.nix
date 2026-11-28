@@ -347,7 +347,7 @@ in {
           {
             "@home".snapshot_dir = ".snapshots/home";
           }
-          // lib.optionalAttrs config.datum.impermanence.enable {
+          // lib.optionalAttrs config.nostrum.impermanence.enable {
             "@persist".snapshot_dir = ".snapshots/persist";
           };
       };
@@ -550,7 +550,7 @@ in {
 
         # System state pipeline (see systemStatePaths above).
         ${
-          if config.datum.impermanence.enable
+          if config.nostrum.impermanence.enable
           then ''
             # The newest @persist snapshot, found and bound the same way
             # as @home's (including the `|| true` against btrbk's prune
