@@ -748,9 +748,9 @@ in {
         # new onFailure user still gets through before it's given a tag.
         case "$UNIT" in
           btrbk-local.service | rustic-atomic-backup.service | rustic-prune.service)
-            TO=datum-backup@rik.users.panix.com ;;
+            TO=nostrum-backup@rik.users.panix.com ;;
           nixos-nightly-upgrade.service)
-            TO=datum-build@rik.users.panix.com ;;
+            TO=nostrum-build@rik.users.panix.com ;;
           *) TO=rik@panix.com ;;
         esac
 
@@ -761,9 +761,9 @@ in {
         # Note: msmtp looks for a blank line after headers to identify the message body
         cat <<EOF | msmtp --account=default \
           --passwordeval="cat $CREDENTIALS_DIRECTORY/smtp-password" "$TO"
-        From: datum systemd <rik@panix.com>
+        From: nostrum systemd <rik@panix.com>
         To: $TO
-        Subject: [SYSTEMD ALERT] $UNIT has FAILED on datum-laptop
+        Subject: [SYSTEMD ALERT] $UNIT has FAILED on nostrum
 
         The systemd service unit "$UNIT" has entered a failed state.
 
