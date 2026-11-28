@@ -4,7 +4,7 @@
 # networking.nix and configuration.nix into one definition.
 _: {
   networking = {
-    hostName = "datum";
+    hostName = "nostrum";
     networkmanager.enable = true;
 
     firewall = {

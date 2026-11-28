@@ -182,10 +182,10 @@
     # enrolling again in step 6 whatever the backup holds.
     #
     # Changing a login password: users/default.nix.
-    nixosConfigurations.datum = nixpkgs.lib.nixosSystem {
+    nixosConfigurations.nostrum = nixpkgs.lib.nixosSystem {
       inherit system;
       specialArgs = {inherit inputs;};
-      modules = [./hosts/datum];
+      modules = [./hosts/nostrum];
     };
 
     # Standalone per-user configs: `home-manager switch --flake .#<user>`

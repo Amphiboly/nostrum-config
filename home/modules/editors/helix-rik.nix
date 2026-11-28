@@ -11,7 +11,7 @@
 # changes. Until Noctalia first renders the file, helix falls back to its
 # default theme with a warning.
 {config, ...}: let
-  flake = ''(builtins.getFlake "${config.home.homeDirectory}/Projects/datum/datum-config")'';
+  flake = ''(builtins.getFlake "${config.home.homeDirectory}/Projects/nostrum/nostrum-config")'';
   os = "${flake}.nixosConfigurations.datum";
 in {
   # Same expressions as vim's nixd settings (vim.nix): nixpkgs, NixOS and

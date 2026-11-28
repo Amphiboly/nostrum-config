@@ -41,7 +41,7 @@ in {
     flake = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      example = lib.literalExpression ''"''${config.home.homeDirectory}/Projects/datum/datum-config"'';
+      example = lib.literalExpression ''"''${config.home.homeDirectory}/Projects/nostrum/nostrum-config"'';
       description = ''
         Absolute path of the flake nixd evaluates for nixpkgs and option
         completion. null leaves nixd on its defaults.

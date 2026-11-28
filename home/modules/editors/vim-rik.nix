@@ -15,7 +15,7 @@ in {
   home.sessionVariables.EDITOR = "vim";
 
   # nixd evaluates this repo for nixpkgs, NixOS and Home Manager options.
-  editors.vim.nixd.flake = "${config.home.homeDirectory}/Projects/datum/datum-config";
+  editors.vim.nixd.flake = "${config.home.homeDirectory}/Projects/nostrum/nostrum-config";
 
   programs.vim.extraConfig = ''
     " .tex files without telltale first lines are ConTeXt, not plain TeX

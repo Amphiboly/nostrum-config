@@ -16,7 +16,7 @@
   ...
 }: let
   fontAssetsDir = ../../../assets/fonts;
-  windowsFontsDir = config.home.homeDirectory + "/Projects/datum/datum-config/assets/fonts";
+  windowsFontsDir = config.home.homeDirectory + "/Projects/nostrum/nostrum-config/assets/fonts";
   windowsFontFiles = ["msjh.ttc" "times.ttf"];
 
   unifrakturMaguntia =

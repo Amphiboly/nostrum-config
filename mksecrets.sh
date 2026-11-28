@@ -30,7 +30,7 @@ if ! command -v sops >/dev/null; then
   exec nix shell nixpkgs#sops -c bash "$0" "$@"
 fi
 
-REPO=${REPO:-$HOME/Projects/datum/datum-config}
+REPO=${REPO:-$HOME/Projects/nostrum/nostrum-config}
 STAGE=$(dirname "$REPO")/secrets.dec
 
 die() {

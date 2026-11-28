@@ -50,7 +50,7 @@
   pkgs,
   ...
 }: let
-  repo = "/home/rik/Projects/datum/datum-config";
+  repo = "/home/rik/Projects/nostrum/nostrum-config";
   user = "rik";
   # Delivered as rik+datum-build@panix.com, which procmail sorts on. The
   # failure alert (status-email-alert@, backups.nix) routes this unit to the

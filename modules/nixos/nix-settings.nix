@@ -6,7 +6,7 @@ _: {
   # Enable nh helper
   programs.nh = {
     enable = true;
-    flake = "/home/rik/Projects/datum/datum-config";
+    flake = "/home/rik/Projects/nostrum/nostrum-config";
 
     # Optional: Automated periodic garbage collection
     clean = {

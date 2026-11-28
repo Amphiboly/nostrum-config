@@ -10,7 +10,7 @@ _: {
   home.file.".claude/settings.local.json".text = builtins.toJSON {
     permissions = {
       allow = [
-        "Read(//home/rik/Projects/datum/datum-config/**)"
+        "Read(//home/rik/Projects/nostrum/nostrum-config/**)"
         "Read(//nix/store/**)"
         "WebSearch"
         "Bash(v4l2-ctl --list-devices)"

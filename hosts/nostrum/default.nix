@@ -1,4 +1,4 @@
-# hosts/datum/default.nix
+# hosts/nostrum/default.nix
 #
 # The complete module composition for this one machine (HP Spectre x360
 # 15-ch, i7-8550U laptop, since 2026-10-12).
