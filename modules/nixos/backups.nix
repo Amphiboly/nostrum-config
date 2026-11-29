@@ -25,6 +25,10 @@
   serviceRepo = "${shareMnt}/${repoSubdir}";
   interactiveRepo = "/mnt/5CDbackup/${repoSubdir}";
 
+  # Whether this host runs the weekly prune of the shared repo (section
+  # 3b). false until nostrum's cutover; datum prunes until then.
+  pruneHere = false;
+
   # Tried in order; first one answering on 445 wins.
   #
   # 5cd-rack.local is mDNS (avahi + nsswitch mdns4_minimal), so it survives
@@ -647,8 +651,12 @@ in {
   # 3b. WEEKLY PRUNE
   # Frees the data that no remaining snapshot uses (forget, above, only
   # drops the snapshot entries). Heavy on a large repository, so weekly,
-  # and from ONE host only: once nostrum shares the repo this becomes a
-  # per-host option (only one host enabled), not something every host runs.
+  # and from ONE host only: datum and nostrum share the repo, and only the
+  # host whose timer is on prunes. That's datum until nostrum's cutover
+  # (nostrum/conversion-plan.md, phase 5), then nostrum: set pruneHere to
+  # true here and to false in datum-config on the same day, deploy both,
+  # and check the next Sunday that only nostrum ran it. With it false the
+  # service still exists, for a manual `systemctl start rustic-prune`.
   # rustic's default --keep-delete (23h) leaves packs marked for deletion
   # in place until a later prune, so a backup another host runs at the
   # same moment can't lose data it's still referencing.
@@ -680,7 +688,7 @@ in {
   };
 
   systemd.timers.rustic-prune = {
-    wantedBy = ["timers.target"];
+    wantedBy = lib.optional pruneHere "timers.target";
     timerConfig = {
       # Sunday, between the 00:15 backup and the 03:00 nightly update.
       # Persistent: a missed week runs on the next wake.
