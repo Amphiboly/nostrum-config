@@ -1,6 +1,6 @@
-# datum's disk layout: Spectre x360 15-ch, 1 TB NVMe, a btrfs pool
-# inside LUKS2. Installed with it 2026-10-12 (laptop-swap.md, phase 5, in
-# ~/Projects/manage). disko generates the fileSystems entries and the
+# nostrum's disk layout: ZBook Firefly 16 G10, 1 TB NVMe (WD SN810), a
+# btrfs pool inside LUKS2. Same layout as datum's, from which this file was
+# copied (nostrum/conversion-plan.md, phase 3, in ~/Projects/manage). disko generates the fileSystems entries and the
 # boot.initrd.luks.devices entry from this file.
 #
 # - ESP: 512M vfat on /boot, holding lanzaboote's signed systemd-boot and
@@ -13,11 +13,10 @@
 #   passphrase (see crypttabExtraOpts below).
 # - Inside it, btrfs labelled "main" with @, @home, @nix, @dropbox and
 #   @persist. /mnt/btrfs-root (by-label/main in filesystems.nix) and btrbk
-#   depend on the label and the subvolume names. @persist (added
-#   2026-11-09, IMPERMANENCE-PLAN.md) will hold the system state that
-#   survives once @ is wiped at every boot. It was created on the running
-#   system with `btrfs subvolume create /mnt/btrfs-root/@persist`; disko
-#   only creates subvolumes when it formats.
+#   depend on the label and the subvolume names. @persist holds the system
+#   state that survives @ being wiped at every boot (impermanence.nix).
+#   ~/.cache/rclone is a subvolume too, but filesystems.nix creates it
+#   (tmpfiles `v`) rather than disko.
 #
 # Only run disko against this file to reinstall: its destroy/format modes
 # wipe the disk. Keyslots change without a reformat: the TPM2 slot was

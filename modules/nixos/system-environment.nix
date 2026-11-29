@@ -23,7 +23,7 @@
     rclone
     rustic
     tailscale # client cli companion for your mesh vpn daemon
-    v4l-utils # camera debugging; face auth itself comes from facial-auth.nix
+    v4l-utils # camera debugging
     wl-clipboard # native wayland clipboard manager
   ];
 }

@@ -103,7 +103,7 @@ in {
             # Identity and keys.
             (dir "/var/lib/sbctl" "0755") # Secure Boot keys, lanzaboote's pkiBundle
             (dir "/var/lib/tailscale" "0700") # node identity
-            (dir "/var/lib/gaze" "0700") # face templates, TPM-sealed key
+            (dir "/var/lib/fprint" "0700") # fprintd's index of on-sensor prints
 
             # Network and devices.
             (dir "/var/lib/NetworkManager" "0755")
@@ -128,7 +128,6 @@ in {
             (dir "/var/lib/lastlog" "0755")
 
             # Caches worth keeping across boots.
-            (dir "/var/cache/gaze" "0700") # ML models, 18 MB; re-downloading stalls face login
             (dir "/var/cache/rustic" "0700") # backup repo index (backups.nix)
 
             # Login screen state (last user, its own cache).

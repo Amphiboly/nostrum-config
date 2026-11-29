@@ -1,18 +1,18 @@
 # home/modules/productivity/syncthing-rik.nix
 #
 # This user's actual Syncthing wiring: ~/Projects and ~/Documents shared
-# bidirectionally with nostrum.
+# bidirectionally with datum.
 #
 _: {
   services.syncthing.settings = {
-    devices.nostrum = {
-      id = "YC3LO7V-H6HNGB5-NU2DKBE-KCJATID-MFOTKJO-AQZG6RU-HCBYG4P-RZ3J5QO";
+    devices.datum = {
+      id = "6OG7NTW-KTKTQXR-2ANHOSO-AMQXKKI-5SOFVEL-UUGZ6MT-26CYGE2-DGFPPQ3";
     };
 
     folders.projects = {
       id = "projects";
       path = "~/Projects";
-      devices = ["nostrum"];
+      devices = ["datum"];
 
       # Cheap insurance against a bad sync clobbering irreplaceable draft
       # content -- keeps a thinning history of changed/deleted files.
@@ -27,7 +27,7 @@ _: {
         # instead of an in-tree .git). Same reasoning as .git above.
         "/git"
 
-        # Plaintext sops staging (datum/secrets.dec, later nostrum/secrets.dec):
+        # Plaintext sops staging (datum/secrets.dec, nostrum/secrets.dec):
         # each machine edits only its own secrets, so the plaintext never
         # leaves the machine (decided 2026-11-28).
         "**/secrets.dec"
@@ -68,7 +68,7 @@ _: {
     folders.documents = {
       id = "documents";
       path = "~/Documents";
-      devices = ["nostrum"];
+      devices = ["datum"];
 
       # Same insurance as projects.
       versioning.type = "staggered";

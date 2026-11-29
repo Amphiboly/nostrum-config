@@ -28,16 +28,17 @@ _: {
   #       hash=$(mkpasswd -m yescrypt)
   #       SOPS_AGE_KEY_FILE=<(sudo cat /var/lib/sops/age/keys.txt) \
   #         nix shell nixpkgs#sops -c \
-  #         sops set secrets/datum.yaml '["rik-password-hash"]' "\"$hash\""
-  #     then commit secrets/datum.yaml, and put the same hash in the
-  #     plaintext staging copy (../secrets.dec/datum.yaml), or the next
+  #         sops set secrets/nostrum.yaml '["rik-password-hash"]' "\"$hash\""
+  #     then commit secrets/nostrum.yaml, and put the same hash in the
+  #     plaintext staging copy (../secrets.dec/nostrum.yaml), or the next
   #     mksecrets run puts the old one back. Each host has its own
   #     password, in secrets/<host>.yaml.
   #  2. `nh os switch .`. The new password is live everywhere a password
   #     is asked for (greeter, lock screen, sudo).
   # Unaffected: the LUKS passphrase and the TPM PIN (disko-config.nix),
-  # Gaze, and the GNOME login keyring, whose password is blank on purpose
-  # (facial-auth.nix). Until 2026-11-09 this file had `passwd` re-encrypt
+  # the fingerprints, and the GNOME login keyring, whose password is blank
+  # on purpose (a fingerprint login gives pam_gnome_keyring no password to
+  # unlock it with; Maestral's Dropbox token is in it). Until 2026-11-09 this file had `passwd` re-encrypt
   # that keyring with the new password (pam_gnome_keyring on the passwd
   # stack), which would have undone the blank password; it's gone.
   #

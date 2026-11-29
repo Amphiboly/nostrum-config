@@ -8,7 +8,7 @@
 # to drive it. Dropping _1password-gui into home.packages (as this config did
 # until now) installs the binary but none of that scaffolding, which costs you
 # system authentication — unlocking with your login password, and the
-# fingerprint/face path later on — and browser integration.
+# fingerprint path — and browser integration.
 #
 # `programs._1password` does the same job for the `op` CLI, creating the
 # onepassword-cli group that lets the CLI talk to the desktop app for

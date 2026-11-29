@@ -1,6 +1,6 @@
 # flake.nix
 {
-  description = "Modern Wayland NixOS Flake for HP Spectre Kaby Lake R";
+  description = "NixOS flake for nostrum, HP ZBook Firefly 16 G10";
 
   inputs = {
     #   nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -34,19 +34,6 @@
     };
     nur = {
       url = "github:nix-community/NUR";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Facial authentication. `follows` is safe here only because the nixpkgs
-    # above is unstable: gaze is Rust edition 2024, and a stable channel's
-    # older rustc breaks partway through its dependency tree. Keep it: it
-    # also builds pam_gaze.so against the same glibc as the processes that
-    # load it (greetd, login).
-    # Pinned to a release tag; bump the tag by hand. The default branch
-    # takes several Renovate commits a day (lock-file maintenance, deps
-    # bumps), and with no binary cache each one meant a full Rust build.
-    # Releases are roughly weekly. nixpkgs bumps still rebuild it.
-    gaze = {
-      url = "github:GunduLabs/gaze/v0.5.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Prebuilt nix-index database, regenerated weekly upstream, for comma
@@ -119,14 +106,15 @@
       overlays = [nur.overlays.default];
     };
   in {
-    # Reinstalling datum from scratch, on the same laptop (disk lost or
-    # wiped). The firmware keeps its enrolled Secure Boot keys through all
+    # Reinstalling nostrum from scratch, on the same laptop (disk lost or
+    # wiped). The first install (from Fedora, 2026) followed
+    # nostrum/conversion-plan.md in ~/Projects/manage instead. The firmware keeps its enrolled Secure Boot keys through all
     # of this; turning Secure Boot off doesn't clear them. So with the
     # signing keys restored, nothing needs enrolling again.
     #
     # Needed from 1Password: the sops age key, the LUKS passphrase (disko
     # asks for it) and the TPM PIN. Everything else comes from the age key:
-    # it decrypts secrets/common.yaml and secrets/datum.yaml, which hold
+    # it decrypts secrets/common.yaml and secrets/nostrum.yaml, which hold
     # the CIFS credentials, the rustic password and the rest.
     #
     #  1. Firmware: Secure Boot off (the NixOS installer isn't signed with
@@ -134,7 +122,7 @@
     #     All Secure Boot Keys", which wipes dbx too.
     #  2. Boot the installer, get online, clone this repo, and partition:
     #       nix run github:nix-community/disko -- --mode disko \
-    #         hosts/datum/disko-config.nix
+    #         hosts/nostrum/disko-config.nix
     #     That mounts the new system at /mnt.
     #  3. Age key: paste it from 1Password into
     #     /mnt/persist/var/lib/sops/age/keys.txt (root, 0600). Without it
@@ -147,13 +135,11 @@
     #         nix shell nixpkgs#sops -c sops -d secrets/common.yaml
     #     mount //5cd-rack.local/n/riksNixBackups with the CIFS credentials, then
     #       nix shell nixpkgs#rustic -c rustic -r <share>/restic-repo \
-    #         snapshots --filter-tags system
+    #         snapshots --filter-host nostrum --filter-tags system
     #       ... restore <id>:/persist /mnt/persist
-    #     Snapshots from before 2026-11-11 hold the same files at their
-    #     live paths instead (restore <id>:/var/lib/sbctl
-    #     /mnt/persist/var/lib/sbctl, and so on for each path in
-    #     systemStatePaths). Then, BEFORE installing, copy three of them to
-    #     their live paths as well:
+    #     The repo is shared with datum: always filter by host, or a
+    #     restore can pick up datum's state. Then, BEFORE installing,
+    #     copy three of them to their live paths as well:
     #       for d in sops sbctl nixos; do
     #         mkdir -p /mnt/var/lib && cp -a /mnt/persist/var/lib/$d /mnt/var/lib/
     #       done
@@ -167,15 +153,15 @@
     #     (secure-boot.nix, steps 1-3). Also create a machine-id, or every
     #     boot gets a new one:
     #       systemd-machine-id-setup --root=/mnt/persist
-    #  5. nixos-install --flake .#datum --no-root-passwd. root's password
+    #  5. nixos-install --flake .#nostrum --no-root-passwd. root's password
     #     comes from sops (users/root.nix); a password typed at the prompt
     #     would be replaced at the next activation anyway.
     #  6. Reboot, then Secure Boot on in the firmware. It boots, because the
     #     restored keys signed everything. `sudo sbctl verify` to check.
     #  7. TPM2 + PIN: the LUKS header is new, so enroll again, with Secure
     #     Boot already on (the slot is bound to PCR 7). Command in the
-    #     header of hosts/datum/disko-config.nix.
-    #  8. /home from rustic (tags user:rik, user:guest), then
+    #     header of hosts/nostrum/disko-config.nix.
+    #  8. /home from rustic (--filter-host nostrum, tag user:rik), then
     #     `nh os switch .` so Home Manager takes over.
     #
     # A different board, or firmware reset to factory keys, means

@@ -1,9 +1,10 @@
 # hosts/nostrum/default.nix
 #
-# The complete module composition for this one machine (HP Spectre x360
-# 15-ch, i7-8550U laptop, since 2026-10-12).
+# The complete module composition for this one machine (HP ZBook Firefly
+# 16 G10, i7-1355U, 64 GB, Iris Xe + RTX A500).
+# Started 2026-11-28 as a copy of datum-config; independent since.
 # Cross-machine-reusable capability lives in ../../modules/nixos/; this file
-# only decides which of those + hardware modules apply to "datum".
+# only decides which of those + hardware modules apply to "nostrum".
 {
   inputs,
   config,
@@ -27,9 +28,6 @@
 
     # Secure Boot: lanzaboote replaces systemd-boot (see secure-boot.nix)
     inputs.lanzaboote.nixosModules.lanzaboote
-
-    # Gaze (facial authentication): daemon, D-Bus/polkit, PAM wiring
-    inputs.gaze.nixosModules.default
 
     # Impermanence: state preserved from /persist (impermanence.nix,
     # IMPERMANENCE-PLAN.md)
@@ -60,7 +58,7 @@
     ../../modules/nixos/pipewire.nix
     ../../modules/nixos/session-daemons.nix
     ../../modules/nixos/ssh.nix
-    ../../modules/nixos/facial-auth.nix
+    ../../modules/nixos/fingerprint.nix
     ../../modules/nixos/onepassword.nix
     ../../modules/nixos/kdeconnect.nix
     ../../modules/nixos/remote-desktop.nix

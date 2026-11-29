@@ -1,4 +1,4 @@
-# ~/Projects/datum-config/laptop-configuration.nix
+# hosts/nostrum/laptop-configuration.nix
 {pkgs, ...}: {
   # 1. HARDWARE ACCELERATION PIPELINES (PHYSICAL LAPTOP TARGET ONLY)
   hardware.graphics = {
@@ -6,7 +6,6 @@
     enable32Bit = true;
     extraPackages = with pkgs; [
       intel-media-driver
-      intel-vaapi-driver
       libva-vdpau-driver
       libvdpau-va-gl
     ];
@@ -18,11 +17,13 @@
     LIBVA_DRIVER_NAME = "iHD";
   };
 
-  # Use compressed virtual swap up to 6.08GB
+  # Compressed swap in RAM, capped at 8 GiB as on Fedora. A ceiling, not a
+  # reservation: it takes RAM only for pages actually swapped out, which
+  # with 64 GB is rare. (datum, with 16 GB, uses 38%.)
   zramSwap = {
     enable = true;
     algorithm = "zstd";
-    memoryPercent = 38;
+    memoryMax = 8 * 1024 * 1024 * 1024;
   };
 
   # Auto-nice configurations

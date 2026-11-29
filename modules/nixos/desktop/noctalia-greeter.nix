@@ -7,20 +7,17 @@
 # come from nixpkgs (services.displayManager.noctalia-greeter), not the
 # upstream flake: same version, and cache.nixos.org has it.
 #
-# Face auth needs nothing here. greetd runs the PAM conversation and its
-# stack is `substack login`, where facial-auth.nix puts pam_gaze ahead of
-# pam_unix; the greeter only relays PAM's prompts. What it does need is
-# allow_empty_password: by default it ignores Enter on an empty field, and
-# it only starts PAM (greetd create_session) on a submit. With it on:
-#   - Enter on an empty field starts PAM; pam_gaze checks the face and, on
-#     a match, logs in with no password.
-#   - On a miss pam_unix asks for the password; the greeter answers with
-#     what was submitted (nothing), so that attempt fails. Typing the
-#     password and pressing Enter starts PAM again, which tries the face
-#     once more (~5 s) before taking the password, as on Noctalia's lock
-#     screen.
+# Fingerprint auth needs nothing here beyond fingerprint.nix. greetd runs
+# the PAM conversation and its stack is `substack login`, where pam_fprintd
+# sits ahead of pam_unix; the greeter only relays PAM's prompts. What it
+# does need is allow_empty_password: by default it ignores Enter on an
+# empty field, and it only starts PAM (greetd create_session) on a submit.
+# With it on, Enter on an empty field starts PAM and a touch logs in; typing
+# the password and pressing Enter works as usual. (Written for Gaze on
+# datum; how pam_fprintd's prompts look in this greeter is to be checked
+# after install, nostrum conversion-plan.md phase 5.)
 # request_timeout (how long the greeter waits for each greetd reply) stays
-# at its default of 60 s, well past Gaze's ~5 s.
+# at its default of 60 s.
 #
 # Appearance comes from Noctalia: Settings -> Security -> Noctalia Greeter
 # -> Sync copies the wallpaper, palette, font and monitor layout into

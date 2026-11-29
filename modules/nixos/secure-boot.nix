@@ -17,7 +17,7 @@
 #    kernel-* files, which the stubs verify by hash instead.
 # 3. Firmware: put Secure Boot into setup mode, boot, `sudo sbctl
 #    enroll-keys --microsoft` (Microsoft's keys keep option ROMs such as
-#    the MX150's and signed firmware add-ons working), then turn Secure
+#    the RTX A500's and signed firmware add-ons working), then turn Secure
 #    Boot on.
 #
 # /var/lib/sbctl is outside the home backups. Losing it isn't fatal:

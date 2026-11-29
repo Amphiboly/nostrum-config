@@ -1,60 +1,69 @@
 # modules/nixos/dgpu.nix
 #
-# The NVIDIA MX150 (GP108, 0000:01:00.0). Nothing on datum uses it:
-# Umbriel and everything else render on the Intel iGPU (i915). Until
-# 2026-11-26 there was no config for it, so the kernel auto-loaded
-# `nouveau` for it.
-_: {
-  # nouveau is blacklisted because its probe crashes on every boot.
-  #
-  # From 2026-11-24 every boot logged a kernel oops at about +80 s:
-  # page fault in ioread32 under gp102_acr_wpr_patch, called from
-  # nouveau_drm_probe, in a (udev-worker) loading the module. The oops
-  # kills that task while it holds the GPU's device lock, and the lock is
-  # never released. Nothing notices while the system runs, but anything
-  # that walks all devices waits on that lock forever:
-  #   - reboot/power-off: the kernel's device_shutdown() hangs after
-  #     journald has stopped, so the journal of that boot looks clean
-  #     (hard power-off needed 2026-11-26);
-  #   - suspend: the boot of 2026-11-24 ends at "Performing sleep
-  #     operation 'suspend'" with no resume.
-  # The oops itself survives in /var/lib/systemd/pstore (EFI pstore).
-  #
-  # Before that it was already going wrong: on 2026-11-19 (kernel 7.3.4)
-  # nouveau saw "fb: 2048 MiB GDDR5"; from 2026-11-20 (7.3.5) it reports
-  # "fb: 0 MiB" and PRIVRING MMIO read faults. It began crashing on
-  # 2026-11-24 with no kernel change, so it is either a nouveau regression
-  # or the card failing; this doesn't tell which.
-  #
-  # Removing it: drop this line, boot, and check
-  # `journalctl -k -b | rg 'nouveau|BUG:'` shows a non-zero fb size and no
-  # oops.
-  boot.blacklistedKernelModules = ["nouveau"];
+# The NVIDIA RTX A500 Laptop GPU (GA107GLM, Ampere, 4 GB, 0000:01:00.0,
+# behind PCIe root port 00:06.0). The Intel Iris Xe (00:02.0, i915) drives
+# the panel and renders the desktop; the A500 is a render-offload device
+# only: `nvidia-offload <cmd>` runs one program on it, and otherwise it
+# sleeps in D3cold.
+#
+# Mirrors what Fedora nostrum ran until the 2026-11 rebuild: NVIDIA's open
+# kernel modules (580.x there), nouveau and nova_core blacklisted, runtime
+# D3 "Enabled (fine-grained)" in /proc/driver/nvidia/gpus/*/power.
+#
+# Secure Boot (secure-boot.nix): lanzaboote signs the boot chain, not
+# kernel modules, and NixOS kernels don't enforce module signatures, so the
+# out-of-tree nvidia modules load with Secure Boot on. The A500's option
+# ROM is signed by Microsoft's UEFI CA, hence `enroll-keys --microsoft`.
+{config, ...}: {
+  # Selects the nvidia driver (the NixOS module keys off this list even on
+  # a Wayland-only system); modesetting stays first for the Intel side.
+  services.xserver.videoDrivers = ["modesetting" "nvidia"];
 
-  # Power the card off completely (D3cold). Without a driver the kernel
-  # leaves it at full power: `power/control` defaults to `on`, so runtime
-  # PM never runs, and the card sat in D0. Two devices need `auto`:
-  #   - the GPU (01:00.0), so it counts as idle. With no driver, PCI
-  #     runtime suspend only marks it "suspended" and doesn't change its
-  #     power state, but that lets the parent sleep;
-  #   - its PCIe root port (00:1c.0), which has ACPI power resources for
-  #     D3hot (_PR3). When the port suspends, the firmware switches those
-  #     off and the GPU behind it loses power: both report D3cold.
+  hardware.nvidia = {
+    # Open kernel modules: NVIDIA's recommended choice for Turing and newer.
+    open = true;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+
+    modesetting.enable = true;
+
+    # Runtime D3 (RTD3): the driver powers the GPU off when idle.
+    # finegrained needs PRIME offload and Turing or newer.
+    powerManagement = {
+      enable = true;
+      finegrained = true;
+    };
+
+    prime = {
+      offload = {
+        enable = true;
+        enableOffloadCmd = true; # nvidia-offload
+      };
+      # From `lspci`: 00:02.0 and 01:00.0, in Xorg's bus@domain:dev:fn form.
+      intelBusId = "PCI:0@0:2:0";
+      nvidiaBusId = "PCI:1@0:0:0";
+    };
+
+    # nvidia-settings is an X11 tool; nothing to configure here on Wayland.
+    nvidiaSettings = false;
+  };
+
+  # The NixOS module already blacklists nouveau when nvidia is selected;
+  # nova_core (the new Rust NVIDIA driver) as Fedora did, so it never
+  # claims the card first.
+  boot.blacklistedKernelModules = ["nouveau" "nova_core"];
+
+  # Let the GPU and its root port runtime-suspend. TLP
+  # (power-management.nix) owns runtime PM: every time it applies a profile
+  # it writes RUNTIME_PM_ON_AC (default `on`) to each PCI device, and nostrum
+  # is pinned to the performance (_AC) profile, so without this the root
+  # port stays `on` and the GPU never reaches D3cold. RUNTIME_PM_ENABLE
+  # overrides that in every profile. Learned on datum's MX150 (2026-11-26),
+  # where udev rules setting `auto` lost to TLP at boot -- and the NixOS
+  # finegrained option's own udev rule would lose the same way.
   #
-  # TLP (power-management.nix) owns runtime PM here, so this is a TLP
-  # setting, not a udev rule. Each time TLP applies a profile it writes
-  # RUNTIME_PM_ON_AC (default `on`) to every PCI device, in performance,
-  # i.e. always here; udev rules setting `auto` (tried 2026-11-26) lose
-  # to it at boot. Devices with a driver on RUNTIME_PM_DRIVER_DENYLIST are
-  # skipped, and nouveau is on it: that's why, with nouveau, the GPU got to
-  # D3hot but the root port, forced `on`, never let it reach D3cold.
-  # RUNTIME_PM_ENABLE takes precedence over all of that, in every
-  # profile.
-  #
-  # Verified by hand 2026-11-26 (sysfs writes, then power_state and the
-  # port's firmware_node/power_resources_D3hot/*/resource_in_use = 0).
-  # Check after boot:
-  #   cat /sys/bus/pci/devices/0000:0{0:1c,1:00}.0/power_state
-  # or `sudo tlp-stat -e`. Addresses are fixed on this board.
-  services.tlp.settings.RUNTIME_PM_ENABLE = "00:1c.0 01:00.0";
+  # Check after boot, with the GPU idle:
+  #   cat /proc/driver/nvidia/gpus/*/power        # Runtime D3: Enabled
+  #   cat /sys/bus/pci/devices/0000:01:00.0/power_state   # D3cold
+  #   sudo tlp-stat -e
+  services.tlp.settings.RUNTIME_PM_ENABLE = "00:06.0 01:00.0";
 }

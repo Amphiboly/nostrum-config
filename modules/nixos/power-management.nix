@@ -21,7 +21,7 @@
 
       settings = {
         # TLP's three profiles use the _AC (performance), _BAT (balanced) and
-        # _SAV (power-saver) settings. datum is nearly always on AC, so the
+        # _SAV (power-saver) settings. nostrum is nearly always on AC, so the
         # profile doesn't follow the power source: it boots in performance
         # and stays there, and balanced/power-saver are picked by hand (panel
         # power-profile switch via tlp-pd, or `tlp balanced` / `tlp
@@ -43,18 +43,9 @@
         CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
 
         # No START/STOP_CHARGE_THRESH_BAT0: this HP's ACPI battery exposes no
-        # charge_control_*_threshold files (checked 2026-10-16, after the
-        # battery exchange), so TLP has nothing to write them to and the
-        # battery always charges to 100%.
-
-        # Keep USB autosuspend away from the built-in RGB+IR camera (HP Wide
-        # Vision FHD, 0408:5251), which Gaze depends on (facial-auth.nix).
-        # Insurance, not a known fault: the previous datum hardware's camera
-        # broke after a suspend/resume on 2026-08-14 (its firmware stopped
-        # loading; see commit c2c5199), and power management was a suspect,
-        # never a proven cause. Its IDs (064e:3401, 1bcf:0b09) were listed
-        # here until the 2026-10-12 hardware swap.
-        USB_DENYLIST = "0408:5251";
+        # charge_control_*_threshold files (checked under Fedora 2026-11-28),
+        # so TLP has nothing to write them to and the battery always charges
+        # to 100%.
       };
     };
 

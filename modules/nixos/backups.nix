@@ -87,11 +87,10 @@
   #                 (generated 2026-11-04) went unbacked-up until
   #                 2026-11-09, while a stale ecdsa key sshd no longer
   #                 loads was still listed.
-  #   tailscale:    node identity; without it datum rejoins as a new node.
+  #   tailscale:    node identity; without it nostrum rejoins as a new node.
   #   bluetooth, NetworkManager: pairings and saved Wi-Fi.
-  #   gaze:         face templates. Their key is sealed to this machine's
-  #                 TPM (facial-auth.nix), so they're only good on the same
-  #                 board with an uncleared TPM; anywhere else, re-enroll.
+  #   fprint:       fprintd's index of the prints stored on the sensor
+  #                 (fingerprint.nix); only meaningful on this same reader.
   systemStatePaths =
     [
       "/var/lib/sbctl"
@@ -104,7 +103,7 @@
       "/var/lib/bluetooth"
       "/var/lib/NetworkManager"
       "/etc/NetworkManager/system-connections"
-      "/var/lib/gaze"
+      "/var/lib/fprint"
     ];
 
   # rustic's local cache of the repository's index, snapshot list and pack
@@ -557,8 +556,7 @@ in {
             # race). btrbk runs hourly at :00, so it's at most ~15 minutes
             # old. Stored as /persist. Left out: /var/log (the journal,
             # ~2 GB and churning; it's for debugging, not for restoring),
-            # /var/cache (gaze's models download again, rustic's cache is
-            # this repo's own) and coredumps.
+            # /var/cache (rustic's cache is this repo's own) and coredumps.
             LATEST_PERSIST=$(find /mnt/btrfs-root/.snapshots/persist/ -maxdepth 1 -type d -name "@persist.*" | sort -r | head -n 1) || true
             if [ -z "$LATEST_PERSIST" ]; then
               echo "Error: No @persist snapshots discovered. Aborting system state pass."

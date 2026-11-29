@@ -4,8 +4,8 @@
 # behind Noctalia v5, and since 2026-11-03 the only session (COSMIC, its
 # predecessor, is in tag last-cosmic). The greeter finds it through
 # services.displayManager.sessionPackages, which this module's upstream
-# nixosModule populates itself. Face auth is in facial-auth.nix: greetd's
-# PAM stack at login, "login" for Noctalia's lock screen.
+# nixosModule populates itself. Fingerprint auth is in fingerprint.nix:
+# greetd's PAM stack at login, "login" for Noctalia's lock screen.
 #
 # The Noctalia shell and Umbriel's own config.toml are both per-user, so they
 # live in home/modules/desktop-integration/{noctalia,umbriel}.nix rather than
