@@ -54,7 +54,7 @@
     ../../modules/nixos/printing.nix
     ../../modules/nixos/fonts.nix
     ../../modules/nixos/nix-settings.nix
-    ../../modules/nixos/remote-builder.nix
+    ../../modules/nixos/build-host.nix
     ../../modules/nixos/nightly-upgrade.nix
     ../../modules/nixos/power-management.nix
     ../../modules/nixos/pipewire.nix
@@ -73,7 +73,6 @@
     ../../modules/nixos/users/default.nix
     ../../modules/nixos/users/root.nix
     ../../modules/nixos/users/rik.nix
-    ../../modules/nixos/users/guest.nix
 
     # Desktop: Umbriel (compositor) + Noctalia (shell, per-user in Home
     # Manager) is the only session, behind noctalia-greeter. COSMIC and
@@ -124,11 +123,10 @@
         # (which stay usable standalone). HM's syncthing unit copies both
         # files into ~/.local/state/syncthing at every start (ExecStartPre).
         services.syncthing = {
-          cert = config.sops.secrets."syncthing-datum-cert".path;
-          key = config.sops.secrets."syncthing-datum-key".path;
+          cert = config.sops.secrets."syncthing-nostrum-cert".path;
+          key = config.sops.secrets."syncthing-nostrum-key".path;
         };
       };
-      guest = import ../../home-guest.nix;
     };
   };
 }

@@ -1,26 +1,28 @@
 # .sops.yaml
 #
-# One encrypted file per host plus a shared one (split 2026-11-23):
-#   secrets/common.yaml   secrets every host uses (modules/nixos/secrets.nix)
-#   secrets/datum.yaml    datum only (hosts/datum/secrets.nix)
-# The plaintext is staged outside the repo, in ../secrets.dec/<name>.yaml;
-# mksecrets encrypts each into secrets/<name>.yaml under the rule below.
+# nostrum's secrets, encrypted to nostrum's own age key only (decided
+# 2026-11-28: no admin key; each repo encrypts to its own host key).
+#   secrets/common.yaml   secrets shared in content with datum-config's
+#                         common.yaml (CIFS, rustic password, panix SMTP,
+#                         ntfy, mail); same plaintext, encrypted separately
+#                         in each repo. Change a shared password in both.
+#   secrets/nostrum.yaml  nostrum only (hosts/nostrum/secrets.nix)
+# Plaintext is staged outside the repo in ../secrets.dec/<name>.yaml (not
+# synced by Syncthing); mksecrets encrypts each into secrets/<name>.yaml.
 #
-# For now admin_key is the only recipient, and it is also datum's host
-# key (sops-nix reads it from /var/lib/sops/age/keys.txt). When nostrum
-# joins: add a separate admin key plus one key per host. common.yaml then
-# gets admin and every host; each host file gets admin and its own host,
-# so no host can decrypt another's file. Then run `sops updatekeys` on
-# each file.
+# The private key is sops-nix's /var/lib/sops/age/keys.txt on nostrum
+# (persisted under /persist) and 1Password "SOPS Age Key - nostrum". To edit
+# from elsewhere:
+#   SOPS_AGE_KEY="$(op read 'op://1Password/SOPS Age Key - nostrum/private_key')" sops secrets/nostrum.yaml
 keys:
-    - &admin_key age18tvsxgvkj7xjh0davtx6y6qf8kt3vrmp79wexz4jcg77300xvuds5yqv8e
+    - &nostrum age1d92kyyvdwfvupnr7unhrg8g6zpxd69lc2vdlnw0yjtmhqdkrzqsqg2l5wx
 
 creation_rules:
   - path_regex: secrets/common\.yaml$
     key_groups:
       - age:
-        - *admin_key
-  - path_regex: secrets/datum\.yaml$
+        - *nostrum
+  - path_regex: secrets/nostrum\.yaml$
     key_groups:
       - age:
-        - *admin_key
+        - *nostrum
