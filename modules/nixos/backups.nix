@@ -749,8 +749,8 @@ in {
         # Recipient per unit, for procmail on panix: <tag>@rik.users.panix.com
         # is delivered as rik+<tag>@panix.com and sorted on the tag. Only the
         # recipient varies -- the sender must stay rik@panix.com (see the
-        # msmtp account below). Both tags are filed into one procmail folder
-        # (datum_advices). Untagged units fall back to the plain address so a
+        # msmtp account below). Both tags are filed into one procmail mailbox,
+        # 5CDsystems, shared with datum, pve, pve2 and the qdevice. Untagged units fall back to the plain address so a
         # new onFailure user still gets through before it's given a tag.
         case "$UNIT" in
           btrbk-local.service | rustic-atomic-backup.service | rustic-prune.service)
