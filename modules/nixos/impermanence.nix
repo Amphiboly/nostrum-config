@@ -8,7 +8,7 @@
 # using the standard paths (/var/lib/sops/age/keys.txt, /var/lib/sbctl, ...):
 # a bind mount isn't a copy, so the live system reads and writes /persist
 # through those paths. /persist is the @persist subvolume, mounted in the
-# initrd (hosts/datum/disko-config.nix).
+# initrd (hosts/nostrum/disko-config.nix).
 #
 # Two switches. `enable` (stage 2, since 2026-11-09) preserves the state
 # below from /persist. `wipe` (stage 3) also gives / a fresh, empty @ at
@@ -65,7 +65,7 @@
     config.services.openssh.hostKeys;
 
   # The wipe works on the btrfs top level (subvolid=5) of the LUKS mapping
-  # disko opens; see hosts/datum/disko-config.nix for both names.
+  # disko opens; see hosts/nostrum/disko-config.nix for both names.
   luksDevice = "/dev/mapper/crypted";
   oldRootsKeepDays = 14;
 in {

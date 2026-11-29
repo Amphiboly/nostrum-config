@@ -8,9 +8,9 @@
 #
 # Split of privileges: everything that touches the repo or evaluates the
 # flake runs as rik (who owns the checkout, so no git "dubious ownership"
-# trouble). Builds still go to nostrum via remote-builder.nix: the daemon
-# dispatches them, so rik needn't be a nix trusted user (and hasn't been
-# since 2026-11-22). Root only does the final step `nixos-rebuild boot`
+# trouble). Builds run on nostrum itself, through the daemon, so rik
+# needn't be a nix trusted user (not since 2026-11-22, on datum). nostrum
+# offloads to nobody; it is datum's builder instead (build-host.nix). Root only does the final step `nixos-rebuild boot`
 # would: register the generation and update the bootloader.
 #
 # Policy (decided 2026-10-01):
@@ -27,7 +27,7 @@
 #   to the same address (decided 2026-10-18: more mail is fine, procmail
 #   files it): the inputs that moved, then nvd's package and closure-size
 #   diff against the previous boot generation (what tonight added) and,
-#   when datum hasn't been rebooted since an earlier staging, against the
+#   when nostrum hasn't been rebooted since an earlier staging, against the
 #   running system too (everything the next reboot brings).
 # - Pinned inputs (added 2026-11-23): `nix flake update` never moves them,
 #   so the report ends with a check. Inputs locked to a release tag (any
@@ -39,7 +39,7 @@
 #   check never fails the run.
 #
 # Schedule: 03:00, clear of rustic (00:15) and btrbk (hourly, on the hour,
-# done in seconds); nostrum's Kopia run (01:00) is long finished. Only on AC
+# done in seconds). Only on AC
 # power -- checked in the script rather than with ConditionACPower, because
 # a unit skipped by a Condition never runs, so it can't send the "skipped"
 # email. Not Persistent: a missed night is simply skipped, since a 09:00
@@ -281,7 +281,7 @@ in {
     serviceConfig = {
       Type = "oneshot";
       ExecStart = runner;
-      # A full rebuild falling back to datum's own CPU can take hours.
+      # A full rebuild from source on this CPU can take hours.
       TimeoutStartSec = "4h";
       Nice = 10;
       IOSchedulingClass = "idle";

@@ -12,7 +12,7 @@ _: {
       allowPing = true; # Retained safely for local network diagnostics
 
       # Services only rik uses are reached over the tailnet, not opened on
-      # whatever network datum is on (2026-11-22). tailscale0 is trusted
+      # whatever network nostrum is on (2026-11-22). tailscale0 is trusted
       # (every port open to the tailnet), so nothing needs listing for it:
       # SSH (ssh.nix) and the node exporter (monitoring.nix) set
       # openFirewall = false and are reachable there only. What stays open

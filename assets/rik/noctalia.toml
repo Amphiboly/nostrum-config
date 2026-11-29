@@ -262,7 +262,7 @@ update_command = "cd /home/rik/Projects/nostrum/nostrum-config/ && ./deploy.sh"
 [plugin_settings."mindnbytes/nix-status"]
 details_position = "center"
 flake_dir = "/home/rik/Projects/nostrum/nostrum-config"
-nixos_configuration = "datum"
+nixos_configuration = "nostrum"
 
 [plugin_settings."noctalia/umbriel-companion"]
 panel_placement = "floating"

@@ -30,7 +30,7 @@
     # whatever else). Pointing straight at the flake's own
     # `packages.default` instead builds on noctalia's own pinned nixpkgs,
     # the exact derivation upstream CI pushes to noctalia.cachix.org, so it
-    # downloads rather than compiles. Keep hosts/datum's nixpkgs.overlays
+    # downloads rather than compiles. Keep hosts/nostrum's nixpkgs.overlays
     # free of noctalia's overlay -- reintroducing it would just leave a
     # second, differently built `pkgs.noctalia` sitting there for someone to
     # reach for by accident.

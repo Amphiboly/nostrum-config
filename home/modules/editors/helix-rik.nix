@@ -12,7 +12,7 @@
 # default theme with a warning.
 {config, ...}: let
   flake = ''(builtins.getFlake "${config.home.homeDirectory}/Projects/nostrum/nostrum-config")'';
-  os = "${flake}.nixosConfigurations.datum";
+  os = "${flake}.nixosConfigurations.nostrum";
 in {
   # Same expressions as vim's nixd settings (vim.nix): nixpkgs, NixOS and
   # Home Manager option completion from this repo.

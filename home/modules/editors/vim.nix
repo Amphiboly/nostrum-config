@@ -50,7 +50,7 @@ in {
 
     host = lib.mkOption {
       type = lib.types.str;
-      default = "datum";
+      default = "nostrum";
       description = "nixosConfigurations attribute whose options nixd offers.";
     };
   };

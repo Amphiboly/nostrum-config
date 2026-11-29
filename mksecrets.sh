@@ -4,8 +4,8 @@
 # Encrypts the plaintext staging files into the repo:
 #   ../secrets.dec/<name>.yaml  ->  secrets/<name>.yaml
 # for every <name>.yaml in the staging directory, each under its own
-# creation rule in .sops.yaml (sops refuses a file that has none). Today
-# that's common.yaml and datum.yaml; a nostrum.yaml needs a rule first.
+# creation rule in .sops.yaml (sops refuses a file that has none). Here
+# that's common.yaml and nostrum.yaml.
 #
 # The plaintext is read where it is, never copied into the repo, and each
 # output is replaced only once its encryption has succeeded. Every run

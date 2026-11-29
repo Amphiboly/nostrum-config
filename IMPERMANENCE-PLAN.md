@@ -15,6 +15,15 @@ fontsize: 11pt
 pagenumbering: location=margin
 ...
 
+> **On nostrum, this is history.** It records how impermanence was built up
+> on datum in stages (2026-11-09 to 11-11), and code comments here still
+> point at it for the reasoning. nostrum had impermanence from its first
+> boot: `modules/nixos/impermanence.nix` is the current truth, with the
+> options under `nostrum.impermanence`. Differences from what follows:
+> Gaze's paths (`/var/lib/gaze`, `/var/cache/gaze`) are not preserved, and
+> `/var/lib/fprint` is (the fingerprint reader); there is no guest account;
+> the stage-by-stage steps were never run on nostrum.
+
 # Goal
 
 Make `@` (mounted at `/`) start empty on every boot. Everything that has to

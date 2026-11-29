@@ -4,7 +4,7 @@ _: {
     # 5CD-RACK TAILSCALE SMB/CIFS NETWORK SHARES MATRIX
     "/mnt/5CDbackup" = {
       # Natively links to your static, secure Tailscale network rack share endpoint
-      # The folder holds the rustic repository datum (and later nostrum)
+      # The folder holds the rustic repository datum and nostrum
       # back up to; it was n/datum until 2026-11-24. Keep in step with
       # sharePath in backups.nix.
       device = "//100.76.108.83/n/riksNixBackups";

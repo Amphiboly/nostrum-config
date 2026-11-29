@@ -16,7 +16,7 @@
 # the newest release tag.
 #
 # Must run from the repo root (it evaluates the flake in `.`). HOST_ATTR
-# selects a nixosConfigurations entry other than datum.
+# selects a nixosConfigurations entry other than nostrum.
 #
 # Needs: bash, nix, awk and GNU date; --inputs also needs git, grep and
 # GNU sort (-V). nix-olde
@@ -26,7 +26,7 @@
 # --inputs' "behind by N commits" counts.
 set -euo pipefail
 
-host=${HOST_ATTR:-datum}
+host=${HOST_ATTR:-nostrum}
 
 if [[ ${1:-} == --inputs ]]; then
   # One "name type owner/repo ref rev lastModified" line per direct input.

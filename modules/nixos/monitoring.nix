@@ -1,6 +1,6 @@
 # modules/nixos/monitoring.nix
 #
-# datum as a Prometheus scrape target. The server side (Prometheus +
+# nostrum as a Prometheus scrape target. The server side (Prometheus +
 # Grafana) runs on `management` (CT 103 on the Proxmox cluster; called
 # `management-srv` in older notes, before the names were simplified),
 # set up imperatively and out of scope for this repo; notes in
@@ -8,16 +8,16 @@
 {config, ...}: let
   port = config.services.prometheus.exporters.node.port; # 9100
 
-  # management: Prometheus scrapes `datum:9100` from here, over the home
+  # management: Prometheus scrapes `nostrum:9100` from here, over the home
   # LAN. It is not on the tailnet. Its address has changed before (.182
   # in the homelab log, .46 since at least 2026-11-24): if Grafana shows
-  # datum down again, compare `getent hosts management` with this, and
+  # nostrum down again, compare `getent hosts management` with this, and
   # look for "refused connection ... DPT=9100" in `journalctl -k`.
   scraper = "192.168.5.46";
 in {
   services.prometheus.exporters.node = {
     enable = true;
-    # Not open to whole networks: datum is a laptop on Wi-Fi, and an open
+    # Not open to whole networks: nostrum is a laptop on Wi-Fi, and an open
     # 9100 would be exposed on any network it joins. Over the tailnet it
     # is reachable anyway (tailscale0 is trusted in networking.nix).
     openFirewall = false;
