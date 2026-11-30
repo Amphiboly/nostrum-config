@@ -80,6 +80,27 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   Ctrl+Alt+Return switches to real fullscreen.
 - **Upstream:** noctalia-dev/umbriel#422, open as of 2026-10-12.
 
+### CUPS 2.4.20 patched locally: temporary queues broken
+- **Where:** `modules/nixos/printing.nix` (`services.printing.package`)
+- **What:** CUPS 2.4.20 (in nixos-unstable after 2026-11-22) passes the
+  wrong pointer in `create_local_printer`, so every on-demand queue for a
+  driverless printer gets the device URI `"://"`. cupsd logs
+  `Bad device URI "://"` and the GTK print dialog hangs on getting
+  printer information. Upstream OpenPrinting/cups#1751, fixed on 2.4.x
+  in 67dcee9f6 and e11ff1a9e but not released. nixpkgs master had no
+  patch on 2026-11-29.
+- **Fix (2026-11-29):** those two commits applied to the cups that cupsd
+  runs. Clients (GTK, Qt) keep the cached libcups; the bug is in the
+  scheduler only. Costs a second cups copy (~14 MiB) in the closure.
+- **Watched by:** `patchPins` in `modules/nixos/nightly-upgrade.nix`; the
+  nightly report flags it when nixpkgs moves past 2.4.20. If nixpkgs
+  instead patches 2.4.20 itself, the nightly build fails on the doubly
+  applied patch.
+- **Remove when:** nixpkgs has CUPS 2.4.21 (or later, or carries the
+  fix). Drop the `package` override and the `patchPins` entry, rebuild,
+  and check that `lpoptions -p Brother_MFC_L2740DW_series -l` lists
+  options.
+
 ## 3. Accepted risks with a guard in place
 
 ### noctalia / umbriel on their own pinned nixpkgs

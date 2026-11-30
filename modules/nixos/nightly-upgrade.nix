@@ -34,8 +34,10 @@
 #   `ref` like v1.2.3 in flake.lock, found automatically) are compared
 #   with the repo's latest GitHub release. Temporary nixpkgs pins wait on
 #   a PR, listed in prPins below: the report says when that PR has reached
-#   nixos-unstable, so the pin can go. Either case adds "pinned inputs
-#   need a look" to the subject. A failed GitHub query just says so; this
+#   nixos-unstable, so the pin can go. Packages carrying a local patch
+#   (patchPins below, added 2026-11-29) are compared with the version the
+#   locked nixpkgs now has. Any of these adds "pinned inputs need a look"
+#   to the subject. A failed GitHub query just says so; this
 #   check never fails the run.
 #
 # Schedule: 03:00, clear of rustic (00:15) and btrbk (hourly, on the hour,
@@ -65,6 +67,18 @@
     nixpkgs-mcp = 563493; # fastmcp -> 4.x
   };
   prPinLines = lib.mapAttrsToList (name: pr: "${name} ${toString pr}") prPins;
+
+  # Packages carrying a local patch until upstream releases the fix:
+  # nixpkgs attribute -> the version the patch was written for. The report
+  # flags it once the locked nixpkgs ships another version, so the patch
+  # can be checked against the new release and most likely dropped. (If
+  # nixpkgs picks up the same patch without a version bump, the build fails
+  # on the doubly applied patch instead, and the failure alert says so.)
+  # Keep in step with KNOWN-ISSUES.md section 2.
+  patchPins = {
+    cups = "2.4.20"; # OpenPrinting/cups#1751, printing.nix
+  };
+  patchPinLines = lib.mapAttrsToList (name: version: "${name} ${version}") patchPins;
 
   toplevel = "${repo}#nixosConfigurations.${config.networking.hostName}.config.system.build.toplevel";
 
@@ -169,7 +183,7 @@
     pins_attention=0
     check_pins() {
       local lock="$REPO/flake.lock" api=https://api.github.com
-      local name repo ref latest pr pr_json state merged sha status
+      local name repo ref latest pr pr_json state merged sha status patched current
       # Release-tag pins: whatever flake.lock locks to a v<digit> ref.
       while read -r name repo ref; do
         if latest=$(curl -fsS --max-time 30 "$api/repos/$repo/releases/latest" | jq -er .tag_name); then
@@ -220,6 +234,17 @@
           *) echo "$name: NixOS/nixpkgs#$pr merged $merged, not in nixos-unstable yet" ;;
         esac
       done < <(printf '%s\n' ${lib.escapeShellArgs prPinLines})
+      # Locally patched packages: compare with the freshly locked nixpkgs.
+      while read -r name patched; do
+        if ! current=$(as_user nix eval --raw "$REPO#nixosConfigurations.${config.networking.hostName}.pkgs.$name.version" 2>/dev/null); then
+          echo "$name: patched locally for $patched (version check failed)"
+        elif [ "$current" = "$patched" ]; then
+          echo "$name: $patched, still patched locally"
+        else
+          echo "$name: nixpkgs now has $current (patched locally for $patched); check whether the patch can go"
+          pins_attention=1
+        fi
+      done < <(printf '%s\n' ${lib.escapeShellArgs patchPinLines})
     }
     check_pins >"$report/pins" 2>&1 || echo "(pin check stopped partway)" >>"$report/pins"
     cat "$report/pins"
