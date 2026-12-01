@@ -18,6 +18,12 @@
 #   ~/.cache/rclone is a subvolume too, but filesystems.nix creates it
 #   (tmpfiles `v`) rather than disko.
 #
+# Sector size: at the first install the SN810 was meant to be switched to
+# 4 KiB logical sectors (`nvme format /dev/nvme0n1 --lbaf=1`, before disko;
+# conversion-plan.md phase 3, step 2a). That is below the partition table,
+# so it isn't here, and it survives reinstalls. Check with
+# `lsblk -o NAME,LOG-SEC /dev/nvme0n1`; update this note after the install.
+#
 # Only run disko against this file to reinstall: its destroy/format modes
 # wipe the disk. Keyslots change without a reformat: the TPM2 slot was
 # added with
