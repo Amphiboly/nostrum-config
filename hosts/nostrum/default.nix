@@ -39,6 +39,7 @@
     ../../modules/nixos/sudo.nix
     ../../modules/nixos/journald.nix
     ../../modules/nixos/sysrq.nix
+    ../../modules/nixos/lockup-detection.nix
     ../../modules/nixos/boot.nix
     ../../modules/nixos/secure-boot.nix
     ../../modules/nixos/firmware.nix

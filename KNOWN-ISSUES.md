@@ -57,6 +57,37 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
 - **Check:** enrolment against PCR 7 after Secure Boot is on with nostrum's
   keys; one reboot with the PIN; then the recovery key once.
 
+### Hard freeze while idle at the greeter (2026-12-02)
+- **What:** booted 09:09, left at the greeter on the HP brick (`ADP1`
+  on-line). Found frozen at 11:20, the clock showing 10:31. SysRq did
+  nothing, so it was a power-button reset. Kernel 7.3.7.
+- **Evidence:** Prometheus (management) scraped node_exporter every 15 s
+  until **10:31:29**; 10:31:44 failed. Up to then the machine was idle
+  and healthy: load 1.0 flat since boot, CPU ~1% busy, 0 blocked
+  processes, 15 GB available, dirty pages 0, coretemp 40–44 °C, NVMe
+  30 °C. The journal's last entry is 10:17:51 (firewall drops of
+  Syncthing from .58); nothing at all was logged after that, which fits
+  an idle greeter. No timer was due near 10:31. No warning, oops or
+  lockup message before it. The greeter's one `Atomic commit failed:
+  Device or resource busy` at 10:13:14 is routine (Umbriel logs dozens
+  a day).
+- **Not the same as 11-25/11-26:** those hung in suspend/reboot on the
+  stuck nouveau device lock (see the MX150 entry); this one froze while
+  running, with no suspend.
+- **Why no trace:** TLP's `NMI_WATCHDOG` default (0) had switched the
+  hard-lockup detector off, and a detected lockup only logged a warning
+  that dies with the RAM. `/var/lib/systemd/pstore` wasn't preserved
+  either. Since 12-02, `lockup-detection.nix` turns the detector on and
+  panics on hard/soft lockups, so EFI pstore keeps a record, and
+  impermanence.nix keeps `/var/lib/systemd/pstore`.
+- **Suspects** (none supported by evidence yet): the MX150 root port in
+  D3cold via ACPI power resources (new on 11-26, the only recent
+  power-path change; first freeze in the six days since); i915/PSR or
+  package C-states at idle; a 7.3.x regression.
+- **Next freeze:** `sudo ls -l /var/lib/systemd/pstore/`. A record →
+  read the backtrace. No record → below the kernel (firmware/PCIe/SoC);
+  then the first test is dropping `RUNTIME_PM_ENABLE` in `dgpu.nix`.
+
 ## 2. Waiting on upstream: temporary, with a removal condition
 
 ### Zotero disabled: its Firefox ESR 140 engine is end-of-life

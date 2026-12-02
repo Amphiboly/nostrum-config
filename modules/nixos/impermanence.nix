@@ -118,6 +118,7 @@ in {
             (dir "/var/lib/systemd/timers" "0755") # Persistent= timer stamps
             (dir "/var/lib/systemd/backlight" "0755")
             (dir "/var/lib/systemd/coredump" "0755")
+            (dir "/var/lib/systemd/pstore" "0755") # kernel panic/oops logs (lockup-detection.nix)
             (dir "/var/lib/systemd/linger" "0755")
             (dirOwned "/var/lib/systemd/timesync" "0755" "systemd-timesync")
             (dir "/var/lib/systemd/nvpcr" "0755")
