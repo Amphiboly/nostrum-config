@@ -92,6 +92,16 @@ in {
       # have no age on either side, so nothing is lost there.
       systemd.tmpfiles.settings.preservation."/var/lib/systemd/coredump".d.age = "2w";
 
+      # logrotate's state file, moved into a directory of its own so the
+      # directory can be preserved. logrotate saves its state by writing
+      # logrotate.status.tmp and renaming it over logrotate.status; with
+      # the file itself bind-mounted from /persist, the rename onto a mount
+      # point fails with EBUSY, so every run from 2026-11-11 to 12-02
+      # failed (511 times) and nothing was rotated. A rename inside a
+      # bind-mounted directory works. With /var/log kept, logrotate must
+      # remember what it rotated.
+      services.logrotate.extraArgs = ["-s" "/var/lib/logrotate/status"];
+
       preservation = {
         enable = true;
         preserveAt."/persist" = {
@@ -127,6 +137,7 @@ in {
             (dir "/var/log" "0755") # all of it, journal included
             (dir "/var/lib/upower" "0755") # battery history
             (dir "/var/lib/lastlog" "0755")
+            (dir "/var/lib/logrotate" "0755") # state file, see logrotate above
 
             # Caches worth keeping across boots.
             (dir "/var/cache/rustic" "0700") # backup repo index (backups.nix)
@@ -150,11 +161,6 @@ in {
                 how = "symlink";
                 inInitrd = true;
                 configureParent = true;
-              }
-              {
-                # With /var/log kept, logrotate must remember what it rotated.
-                file = "/var/lib/logrotate.status";
-                mode = "0640";
               }
               {
                 # Boot entry naming, tied to machine-id.
