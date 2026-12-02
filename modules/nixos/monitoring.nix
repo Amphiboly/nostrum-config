@@ -23,17 +23,24 @@ in {
     openFirewall = false;
   };
 
-  # ...and from the scraper on the LAN, on Wi-Fi only. The firewall is the
-  # iptables one (networking.nftables is off); nixos-fw is rebuilt from
-  # scratch on every firewall start, so appending here is safe.
+  # ...and from the scraper on the LAN, over Wi-Fi or wired Ethernet. The
+  # firewall is the iptables one (networking.nftables is off); nixos-fw is
+  # rebuilt from scratch on every firewall start, so appending here is safe.
   #
   # 2026-11-22 (6cacb9b) closed 9100 to the tailnet only, assuming the
   # scrape came over Tailscale. It didn't, and datum was down in
-  # Prometheus from then until this rule (2026-11-26).
+  # Prometheus from then until the Wi-Fi rule (2026-11-26).
+  #
+  # Wired (2026-12-01): Ethernet is a USB Realtek adapter, and its name
+  # follows the port it's plugged into (enp0s20f0u2 on the USB-A port,
+  # enp58s0u1 on USB-C), so the rule matches `enp+`, iptables' prefix
+  # wildcard. On Ethernet, `datum` resolves to the wired address and the
+  # scrape arrives there; with only the Wi-Fi rule it was refused.
   #
   # Away from home a host at this address could reach node_exporter;
   # that's read-only metrics on a private range, accepted.
   networking.firewall.extraCommands = ''
     iptables -A nixos-fw -i wlp59s0 -p tcp -s ${scraper} --dport ${toString port} -j nixos-fw-accept
+    iptables -A nixos-fw -i enp+ -p tcp -s ${scraper} --dport ${toString port} -j nixos-fw-accept
   '';
 }
