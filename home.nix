@@ -35,6 +35,7 @@
     ./home/modules/productivity/thunderbird.nix
     ./home/modules/chat/iamb.nix
     ./home/modules/chat/fractal.nix
+    ./home/modules/chat/zoom.nix
     ./home/modules/productivity/maestral-service.nix
     ./home/modules/productivity/maestral-service-rik.nix
     ./home/modules/productivity/rclone-dropbox.nix
