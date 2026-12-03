@@ -87,6 +87,27 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
 - **Next freeze:** `sudo ls -l /var/lib/systemd/pstore/`. A record →
   read the backtrace. No record → below the kernel (firmware/PCIe/SoC);
   then the first test is dropping `RUNTIME_PM_ENABLE` in `dgpu.nix`.
+- **2026-12-02, second freeze (deliberate test):** booted 13:33, left at
+  the greeter (no login), on the brick. Last scrape **18:13:59**; the
+  journal's last entry 18:07:35, nothing unusual. **pstore empty** with
+  the lockup detector on, so no single-CPU lockup: either below the
+  kernel or every CPU at once.
+- **Kernel correlation:** both freezes are on 7.3.7 (first booted
+  12-02 09:09). On 11-29 under 7.3.6, datum sat at the greeter 7 h 25 min
+  and was fine. Between the last 7.3.6 generation (252) and the first
+  7.3.7 one (254), `nix store diff-closures` shows only the kernel,
+  flatpak, nsncd and a few Python libraries changed; greeter, Umbriel,
+  Mesa and firmware did not. The 7.3.7 changelog includes
+  `drm/i915/psr: Flush on cursor update also when not using Selective
+  Fetch` and dm-crypt write-path changes; nothing proves either.
+  Three data points, a correlation only.
+- **Decision (Rik, 12-02):** no kernel pin. Rik logs in right after
+  every boot, and kernels change about weekly, so a greeter-only freeze
+  doesn't matter in practice. The greeter was left up only by accident
+  (morning) and as a test (afternoon). Next test: overnight 12-02/03,
+  logged in, idle, still 7.3.7. If it freezes logged in too, revisit the
+  pin (an extra nixpkgs input at the 11-29 release, `e713fda`, used only
+  for `boot.kernelPackages`, as `nixpkgs-mcp` is pinned).
 
 ## 2. Waiting on upstream: temporary, with a removal condition
 
