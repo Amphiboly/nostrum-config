@@ -1,4 +1,4 @@
-# Umbriel starting configuration based on example config 2026-12-06
+# Umbriel starting configuration based on example config 2026-12-07
 #
 # Copy this file to ~/.config/umbriel/config.toml. Most changes apply when the
 # file is saved. Check edits with `umbriel config validate`.
@@ -75,7 +75,7 @@ files = ["noctalia.toml"]
 # vrr = "fullscreen"
 # hdr = "auto"
 # sdr_transfer = "gamma22" # Or "srgb" for piecewise SDR decoding in HDR.
-# color_profile = "edid" # Or a factory ICC path; with sdr_gamut = "srgb" a characterized panel describes itself to tagged clients.
+# color_profile = "edid" # Or an ICC path. sdr_gamut = "srgb" enables SDR LUT mapping and optional vcgt calibration.
 # sdr_gamut = "srgb" # Map untagged SDR into the panel gamut; "native" stages no mapping.
 
 # added by rik
@@ -302,6 +302,7 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
 "Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
 "Mod+Shift+R" = "window-cycle-secondary-extent"
 "Mod+Minus" = "window-modify-primary-extent -0.02"
@@ -319,6 +320,9 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+Alt+Left" = "column-focus-tab-previous"
 "Mod+WheelUp" = "window-focus-left"
 "Mod+WheelDown" = "window-focus-right"
+# Magnify the output under the pointer, following it.
+"Mod+Ctrl+WheelUp" = "zoom-in"
+"Mod+Ctrl+WheelDown" = "zoom-out"
 "Mod+O" = { action = "overview-toggle", repeat = false }
 # added by rik: Noctalia's window switcher. `hold` makes a quick tap flip to
 # the previous window; holding Alt keeps the overlay open, with Tab and
@@ -425,6 +429,12 @@ default_extent_fraction = 0.5
 # match.app_id = "^io[.]github[.]nokse22[.]high-tide$"
 # border_effect_unfocused = true
 
+# [effects.preset.glass]
+# kind = "backdrop"
+# shader = "glass.glsl"
+# [[window_rule]]
+# backdrop_effect = "glass" # "off" restores the configured native blur.
+
 # Blur windows over the cached wallpaper blur. Set blur_optimized = false to
 # include overlapping windows behind them, at a GPU cost on every frame that
 # moves anything behind them.
@@ -450,6 +460,11 @@ default_floating_size_px = { width = 1020, height = 900 }
 match.app_id = "^dev.noctalia.UmbrielSharePicker$"
 default_floating = true
 default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
 
 [[window_rule]]
 match.title = "^(Picture-in-Picture|Picture in picture)$"
@@ -567,6 +582,11 @@ default_floating_size_px = { width = 860, height = 840 }
 # match.app_id = "^spotify$"
 # default_scratchpad = "music"
 
+# Keep Firefox's fullscreen video inside its tile or floating window.
+# [[window_rule]]
+# match.app_id = "^firefox$"
+# windowed_fullscreen = true
+
 # Give scratchpad windows their own border colors.
 [[window_rule]]
 match.is_scratchpad = true
@@ -637,6 +657,13 @@ action = "overview-open"
 # enabled = true
 # curve = "spring:1,900"
 # duration_ms = 250 # For non-spring curves; a spring sets its own length.
+
+# A minimizing floating window fades out while it shrinks toward the bottom
+# center of its output; a restore plays the same timeline back.
+# [animation.windows_minimize]
+# enabled = true
+# curve = "spring:1,1200"
+# scale = 0.5 # 1.0 fades without shrinking.
 
 # Optional live workspace reveal (see docs/user/animation.md).
 # Add the bundled effects/animation/workspace_wipe/effect.toml to your includes.
