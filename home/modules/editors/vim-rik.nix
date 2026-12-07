@@ -21,11 +21,16 @@ in {
     " .tex files without telltale first lines are ConTeXt, not plain TeX
     let g:tex_flavor = 'context'
 
-    " Standard graphical GVim font overrides, driven by the shared theme options
+    " Standard graphical GVim font overrides, driven by the shared theme options.
+    " Colour scheme: delek in the terminal, Vim's own default in GVim.
+    " has("gui_running") is already true while gvim reads the vimrc.
     if has("gui_running")
       set guifont=${vimGuiFont}
       set guioptions-=m " Hide standard top application menus to keep desktop workspace clean
       set guioptions-=t " Remove toolbar overlays to match your minimalist aesthetic
+      colorscheme default
+    else
+      colorscheme delek
     endif
 
     " Automated plugin commands mapping
