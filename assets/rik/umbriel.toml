@@ -1,4 +1,4 @@
-# Umbriel starting configuration based on example config 2026-12-04
+# Umbriel starting configuration based on example config 2026-12-06
 #
 # Copy this file to ~/.config/umbriel/config.toml. Most changes apply when the
 # file is saved. Check edits with `umbriel config validate`.
@@ -48,6 +48,7 @@ files = ["noctalia.toml"]
 # restore it when the lid opens. Replace eDP-1 with the name from
 # `umbriel outputs`.
 # https://docs.noctalia.dev/umbriel/configuration/#events
+#
 # [events]
 # lid_close = "umbriel msg output-disable eDP-1"
 # lid_open = "umbriel msg output-enable eDP-1"
@@ -99,7 +100,7 @@ position = [2194, 0]
 radius = 3
 
 # Applications using ext_background_effect_v1 ask for blur on their own surface.
-# Set to false to stop offering blur to them and ignore their requests.
+# Set to false to ignore their requests by default; window rules can override it.
 # client_requests = true
 
 # Optional title bar with modifier-free dragging and floating frame resizing.
@@ -181,6 +182,7 @@ radius = 3
 # https://docs.noctalia.dev/umbriel/input/
 #
 # [input]
+# x11_input_allow = false # true lets any X11 app control the desktop without a prompt
 #
 [input.keyboard]
 numlock_toggle = true
@@ -204,6 +206,13 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 # [input.touch]
 # enabled = true
 # map_to_output = "eDP-1"
+
+# Touchpad swipes per finger count and direction: "workspaces", "overview",
+# "overview_spread", or "none". https://docs.noctalia.dev/umbriel/input/#touchpad-gestures
+#
+# [input.touchpad.gestures.four_finger]
+# up = "overview"
+# down = "overview_spread"
 
 # ==============================================================================
 # Global shortcut overrides use exact application and shortcut IDs.
@@ -274,6 +283,7 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+Shift+Down" = "window-move-down"
 "Mod+Shift+Up" = "window-move-up"
 "Mod+Shift+Right" = "column-move-right"
+
 # added by rik: multi-monitor. Mod+Grave cycles focus through outputs and
 # wraps, so it reaches the laptop panel even when focus is stranded on an
 # external monitor that has been switched off (direction no longer matters).
@@ -281,9 +291,11 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+Shift+Grave" = "window-move-to-output-next"
 "Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
 "Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
+
 # added by rik: relight an external monitor that stayed dark after the idle
 # blank or a hotplug (script and reason in umbriel-rik.nix).
 "Mod+Shift+O" = { action = "spawn umbriel-outputs-reset", repeat = false }
+
 # added by rik
 "Mod+C" = "column-center"
 "Mod+Shift+C" = "window-center"
@@ -313,16 +325,14 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+WheelUp" = "window-focus-left"
 "Mod+WheelDown" = "window-focus-right"
 "Mod+O" = { action = "overview-toggle", repeat = false }
-# added by rik: pan the strip, the only way to see the middle of a column
-# wider than the output (focus from a neighbour shows only its near edge).
-"Mod+Ctrl+Left" = "layout-scroll-left"
-"Mod+Ctrl+Right" = "layout-scroll-right"
 
 # Workspaces
 # Move the whole workspace, retaining its name, layout, and windows.
 "Mod+Ctrl+Page_Down" = "workspace-move-to-output-next"
 "Mod+Ctrl+Page_Up" = "workspace-move-to-output-previous"
 # "Mod+Ctrl+W" = "workspace-move-to-output current WEB --output DP-1"
+# Swap the active workspace's windows with workspace 3, keeping their layout. Names stay in place.
+"Mod+Ctrl+3" = "workspace-swap 3"
 "Mod+1" = { action = "workspace-switch 1", allow_when_inhibited = true }
 "Mod+2" = "workspace-switch 2"
 "Mod+3" = "workspace-switch 3"
@@ -340,7 +350,7 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+Shift+6" = "window-move-to-workspace 6"
 "Mod+Shift+7" = "window-move-to-workspace 7"
 "Mod+Shift+8" = "window-move-to-workspace 8"
-"Mod+Shift+9" = "window-move-to-workspace 9"
+
 # added by rik
 "Mod+Page_Up" = "workspace-previous"
 "Mod+Page_Down" = "workspace-next"
@@ -374,6 +384,11 @@ extent_presets = [0.333, 0.5, 0.667, 1.0, 2.0]
 
 [layout.stacking]
 # drop_zones = false # Disable edge and corner drop zones when dragging in the stacking layout.
+# What each drop zone does with a window dropped on it: "region" puts it in the zone's
+# half or quarter, "maximize" maximizes it instead, and "none" leaves the zone empty.
+# The keys are the region names window-set-region uses.
+# [layout.stacking.drop_zone_actions]
+# top = "maximize"
 
 [layout.scrolling]
 default_extent_fraction = 0.5
@@ -420,6 +435,11 @@ default_extent_fraction = 0.5
 [[window_rule]]
 blur = true
 blur_optimized = true
+
+# Ignore client blur requests for one application and its popups.
+# [[window_rule]]
+# match.app_id = "^org[.]gnome[.]Nautilus$"
+# blur_client_requests = false
 
 [[window_rule]]
 match.app_id = "^dev.noctalia.Noctalia$"
@@ -552,6 +572,7 @@ default_floating_size_px = { width = 860, height = 840 }
 match.is_scratchpad = true
 border_color_focused = "#E5C07BFF"
 border_color_unfocused = "#5C4A2AFF"
+border_width = 4
 
 # Hide enabled title bars only while a window is maximized to edges.
 # [[window_rule]]
@@ -594,6 +615,17 @@ blur_optimized = true
 # the overview after a short delay.
 # Overview: https://docs.noctalia.dev/umbriel/workspaces-overview/
 # Animation: https://docs.noctalia.dev/umbriel/animation/
+#
+# [overview]
+# titles = true # Window title along the bottom of each card.
+# close_buttons = true # Close button on each card.
+#
+# Optional window overview preferences. all_outputs = true gathers windows on
+# the invoking screen; false keeps each monitor's windows on their own screen.
+# [overview.spread]
+# all_workspaces = true
+# all_outputs = true
+#
 [hot_corners.top_left]
 enabled = true
 delay_ms = 500
@@ -618,16 +650,27 @@ action = "overview-open"
 # [animation.dialogs]
 # dim = 0.3
 
+# Darken unfocused windows. For translucent unfocused windows, use a window rule
+# with match.is_focused = false and opacity instead.
+# [animation.dim_unfocused]
+# dim = 0.2
+
 # Darken the output below a launcher while it is visible:
 # [[layer_rule]]
 # match.namespace = "^vicinae$"
 # dim_behind = 0.5
 # Window rules accept dim_behind too: https://docs.noctalia.dev/umbriel/window-rules-appearance/#dim-behind
 
+# Keep notifications visible locally but absent from screenshots and recordings.
+# https://docs.noctalia.dev/umbriel/layer-rules/#hide-a-layer-from-screenshots
+# [[layer_rule]]
+# match.namespace = "^noctalia-notification$"
+# block_capture = true
+
 # ==============================================================================
 # Cheatsheet
 # added by rik
-[hot_corners.top_right]
+[hot_corners.bottom_left]
 enabled = true
 delay_ms = 500
 action = "cheatsheet-toggle"
