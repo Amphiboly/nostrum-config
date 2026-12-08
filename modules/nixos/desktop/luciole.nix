@@ -41,9 +41,9 @@
 # that, rik's config turned thumbnails off altogether.
 #
 # Colours: Noctalia has a built-in "luciole" template (renders
-# ~/.config/luciole/colors.toml, which Luciole reloads live), added on
-# main on 2026-11-16 but not yet on the cachix branch we track. Add it to
-# builtin_ids in assets/rik/noctalia.toml once a Noctalia update brings it.
+# ~/.config/luciole/colors.toml, which Luciole reloads live). It is
+# enabled per user, in builtin_ids in assets/rik/noctalia.toml (since
+# Noctalia 5.7.0, which also gives it dark and light variants).
 {inputs, ...}: {
   imports = [inputs.luciole.nixosModules.default];
 

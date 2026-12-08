@@ -35,7 +35,7 @@ order = [ "default" ]
         fill = "on_primary"
         foreground = "secondary"
         id = "g3"
-        members = [ "control-center", "wallpaper" ]
+        members = [ "control-center", "color_picker", "wallpaper" ]
         opacity = 1.0
         padding = 6.0
 
@@ -79,6 +79,9 @@ order = [ "default" ]
         opacity = 1.0
         padding = 6.0
         radius = 4.0
+
+[control_center.media]
+show_visualizer = false
 
 [desktop_widgets]
 schema_version = 2
@@ -322,7 +325,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-monochrome"
 
     [theme.templates]
-    builtin_ids = [ "btop", "helix", "kcolorscheme", "kitty", "qt", "starship", "umbriel" ]
+    builtin_ids = [ "btop", "helix", "kcolorscheme", "kitty", "luciole", "qt", "starship", "umbriel" ]
     community_ids = [
         "zen-browser",
         "zathura",
@@ -375,7 +378,10 @@ scale = 1.1499999999999999
 type = "pulser/hover-widgets:clock"
 
 [widget.media]
+max_length = 500
+min_length = 50
 peek = true
+peek_delay_ms = 75
 
 [widget.menubar]
 type = "amancode22/global-menu:menubar"
