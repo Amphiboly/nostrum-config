@@ -326,7 +326,6 @@ wallpaper_scheme = "m3-monochrome"
     community_ids = [
         "zen-browser",
         "zathura",
-        "sioyek",
         "yazi",
         "thunderbird",
         "libreoffice",

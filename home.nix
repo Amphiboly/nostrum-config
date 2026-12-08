@@ -31,8 +31,6 @@
     ./home/modules/media/mpv.nix
     ./home/modules/media/tera.nix
     ./home/modules/productivity/office.nix
-    ./home/modules/productivity/sioyek.nix
-    ./home/modules/productivity/sioyek-rik.nix
     ./home/modules/productivity/document-fonts.nix
     ./home/modules/productivity/thunderbird.nix
     ./home/modules/chat/iamb.nix
