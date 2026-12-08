@@ -1,8 +1,8 @@
 # home/modules/chat/iamb.nix
 #
-# iamb, a terminal Matrix client with Vim-style modal keys (trial from
-# 2026-11-20, side by side with Fractal, fractal.nix). Both are just
-# Matrix devices on the same account, so running both doesn't conflict.
+# iamb, a terminal Matrix client with Vim-style modal keys. The Matrix
+# client here since 2026-12-07; it was trialled from 2026-11-20 side by
+# side with Fractal (GTK), which was then removed.
 #
 # The account (registered 2026-11-20 on Unredacted) is the one profile
 # below. iamb requires a `profiles` table (without one it refuses the file:
