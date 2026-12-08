@@ -60,8 +60,14 @@
     # from Anthropic's apt .deb; not in nixpkgs, no binary cache. Its
     # package set allows unfree itself, so following ours needs no
     # allowUnfree change and spares a second nixpkgs.
+    #
+    # TEMPORARY (2026-12-08): our fork's bump-18.35363.2 branch. Upstream's
+    # auto-update has failed since 12-02 (the apt repo dropped InRelease)
+    # and is stuck on 6.28899.6; fix in tomsch/claude-desktop-nix#2. Once
+    # that is merged and upstream has bumped past 18.35363.2, go back to
+    # "github:tomsch/claude-desktop-nix" -- this branch never moves.
     claude-desktop = {
-      url = "github:tomsch/claude-desktop-nix";
+      url = "github:Amphiboly/claude-desktop-nix/bump-18.35363.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Impermanence (IMPERMANENCE-PLAN.md, modules/nixos/impermanence.nix):
