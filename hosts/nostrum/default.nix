@@ -67,6 +67,8 @@
     ../../modules/nixos/system-environment.nix
     ../../modules/nixos/fastfetch.nix
     ../../modules/nixos/monitoring.nix
+    # Loader shim for generic-Linux binaries (Claude Desktop's Code tab)
+    ../../modules/nixos/nix-ld.nix
 
     # Users
     ../../modules/nixos/users/default.nix
