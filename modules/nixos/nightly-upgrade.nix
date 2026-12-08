@@ -36,7 +36,9 @@
 #   a PR, listed in prPins below: the report says when that PR has reached
 #   nixos-unstable, so the pin can go. Packages carrying a local patch
 #   (patchPins below, added 2026-11-29) are compared with the version the
-#   locked nixpkgs now has. Any of these adds "pinned inputs need a look"
+#   locked nixpkgs now has. Inputs moved to a fork branch (forkPins,
+#   added 2026-12-08) are reported when their upstream PR is merged or
+#   closed. Any of these adds "pinned inputs need a look"
 #   to the subject. A failed GitHub query just says so; this
 #   check never fails the run.
 #
@@ -67,6 +69,15 @@
     nixpkgs-mcp = 563493; # fastmcp -> 4.x
   };
   prPinLines = lib.mapAttrsToList (name: pr: "${name} ${toString pr}") prPins;
+
+  # Inputs moved to a fork branch until an upstream PR lands (added
+  # 2026-12-08): input name -> "owner/repo#PR" of that PR. The report says
+  # when the PR is merged (or closed), so the url can go back to upstream.
+  # Keep in step with the TEMPORARY comments in flake.nix.
+  forkPins = {
+    claude-desktop = "tomsch/claude-desktop-nix#2"; # apt InRelease 404
+  };
+  forkPinLines = lib.mapAttrsToList (name: ref: "${name} ${ref}") forkPins;
 
   # Packages carrying a local patch until upstream releases the fix:
   # nixpkgs attribute -> the version the patch was written for. The report
@@ -183,7 +194,7 @@
     pins_attention=0
     check_pins() {
       local lock="$REPO/flake.lock" api=https://api.github.com
-      local name repo ref latest pr pr_json state merged sha status patched current
+      local name repo ref latest pr pr_json state merged sha status patched current upstream
       # Release-tag pins: whatever flake.lock locks to a v<digit> ref.
       while read -r name repo ref; do
         if latest=$(curl -fsS --max-time 30 "$api/repos/$repo/releases/latest" | jq -er .tag_name); then
@@ -234,6 +245,30 @@
           *) echo "$name: NixOS/nixpkgs#$pr merged $merged, not in nixos-unstable yet" ;;
         esac
       done < <(printf '%s\n' ${lib.escapeShellArgs prPinLines})
+      # Fork pins: an input on a fork branch, waiting on an upstream PR.
+      while read -r name ref; do
+        upstream=''${ref%#*} pr=''${ref#*#}
+        if ! jq -e --arg n "$name" '.nodes.root.inputs[$n]' "$lock" >/dev/null; then
+          echo "$name: no longer in flake.lock; remove it from forkPins in nightly-upgrade.nix"
+          pins_attention=1
+          continue
+        fi
+        if ! pr_json=$(curl -fsS --max-time 30 "$api/repos/$upstream/pulls/$pr"); then
+          echo "$name: on a fork, waits on $ref (GitHub query failed)"
+          continue
+        fi
+        state=$(jq -r .state <<<"$pr_json")
+        merged=$(jq -r '.merged_at // empty' <<<"$pr_json")
+        if [ -n "$merged" ]; then
+          echo "$name: $ref merged $merged; once upstream has moved past the fork, point the url back to github:$upstream"
+          pins_attention=1
+        elif [ "$state" = closed ]; then
+          echo "$name: $ref was closed without merging; decide whether to stay on the fork"
+          pins_attention=1
+        else
+          echo "$name: on a fork, waits on $ref (still open)"
+        fi
+      done < <(printf '%s\n' ${lib.escapeShellArgs forkPinLines})
       # Locally patched packages: compare with the freshly locked nixpkgs.
       while read -r name patched; do
         if ! current=$(as_user nix eval --raw "$REPO#nixosConfigurations.${config.networking.hostName}.pkgs.$name.version" 2>/dev/null); then

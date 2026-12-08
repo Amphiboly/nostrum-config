@@ -66,6 +66,7 @@
     # and is stuck on 6.28899.6; fix in tomsch/claude-desktop-nix#2. Once
     # that is merged and upstream has bumped past 18.35363.2, go back to
     # "github:tomsch/claude-desktop-nix" -- this branch never moves.
+    # The nightly report watches the PR (forkPins, nightly-upgrade.nix).
     claude-desktop = {
       url = "github:Amphiboly/claude-desktop-nix/bump-18.35363.2";
       inputs.nixpkgs.follows = "nixpkgs";
