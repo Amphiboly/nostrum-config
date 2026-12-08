@@ -543,6 +543,12 @@ title_bar = "on"
 match.app_id = "^kitty$"
 default_floating_size_px = { width = 860, height = 840 }
 
+# added by rik: Claude Desktop (home/modules/chat/claude-desktop.nix, on
+# trial from 2026-12-08) opens as a 2/3-width scrolling column.
+[[window_rule]]
+match.app_id = "^com[.]anthropic[.]Claude$"
+default_scrolling_extent = 0.667
+
 # Keep compositor shortcuts available while a virtual machine window is focused.
 # [[window_rule]]
 # match.app_id = "^virt-manager$"
