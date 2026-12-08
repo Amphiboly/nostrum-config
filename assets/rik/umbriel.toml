@@ -1,4 +1,4 @@
-# Umbriel starting configuration based on example config 2026-12-07
+# Umbriel starting configuration based on example config 2026-12-08
 #
 # Copy this file to ~/.config/umbriel/config.toml. Most changes apply when the
 # file is saved. Check edits with `umbriel config validate`.
@@ -195,7 +195,7 @@ natural_scroll = true
 disable_while_typing = true
 
 # Focus can follow the pointer across tiled, floating, and pinned windows.
-# added by rik
+# enabled by rik
 [input.focus]
 follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses after layout and workspace changes.
 # hover_raises = false # Hover focuses only; clicks and keybinds raise.
@@ -233,7 +233,7 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 # Applications and session
 "Mod+Return" = { action = "spawn kitty", repeat = false }
 "Mod" = "spawn noctalia msg panel-toggle launcher"
-# added by rik: allow_when_inhibited keeps Mod+Q and Mod+1 working while
+# modified by rik: allow_when_inhibited keeps Mod+Q and Mod+1 working while
 # shortcuts are passed through to the focused window. sdl-freerdp runs as a
 # native Wayland client (SDL_VIDEO_DRIVER, set in its wrapper in
 # home/modules/desktop-integration/sdl-freerdp.nix) and asks for
@@ -262,7 +262,7 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
 
 # Focus and movement
-# added by rik: the -or-output variants carry focus onto the neighbouring
+# modified by rik: the -or-output variants carry focus onto the neighbouring
 # monitor at the layout's edge; with one output they act as plain
 # window-focus-*.
 "Mod+Left" = "window-focus-or-output-left"
@@ -304,7 +304,7 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
-"Mod+Shift+R" = "window-cycle-secondary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
 "Mod+Minus" = "window-modify-primary-extent -0.02"
 "Mod+Equal" = "window-modify-primary-extent +0.02"
 "Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02"
@@ -324,6 +324,8 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 "Mod+Ctrl+WheelUp" = "zoom-in"
 "Mod+Ctrl+WheelDown" = "zoom-out"
 "Mod+O" = { action = "overview-toggle", repeat = false }
+# Optional live window overview, independent of the workspace overview.
+# "Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
 # added by rik: Noctalia's window switcher. `hold` makes a quick tap flip to
 # the previous window; holding Alt keeps the overlay open, with Tab and
 # Shift+Tab cycling. Style (carousel/compact) is [shell.window_switcher]
@@ -332,12 +334,18 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 
 # Workspaces
 # Move the whole workspace, retaining its name, layout, and windows.
+# enabled by rik:
 "Mod+Ctrl+Page_Down" = "workspace-move-to-output-next"
 "Mod+Ctrl+Page_Up" = "workspace-move-to-output-previous"
 # "Mod+Ctrl+W" = "workspace-move-to-output current WEB --output DP-1"
+
+# enabled by rik:
 # Swap the active workspace's windows with workspace 3, keeping their layout. Names stay in place.
 "Mod+Ctrl+3" = "workspace-swap 3"
+
+# modified by rik so we can always return:
 "Mod+1" = { action = "workspace-switch 1", allow_when_inhibited = true }
+
 "Mod+2" = "workspace-switch 2"
 "Mod+3" = "workspace-switch 3"
 "Mod+4" = "workspace-switch 4"
@@ -438,7 +446,7 @@ default_extent_fraction = 0.5
 # Blur windows over the cached wallpaper blur. Set blur_optimized = false to
 # include overlapping windows behind them, at a GPU cost on every frame that
 # moves anything behind them.
-# added by rik: keep it optimized, here and in both layer rules below. The
+# modified by rik: keep it optimized, here and in both layer rules below. The
 # non-optimized path re-blurs everything behind each window on every frame,
 # and on the 15-ch's 4K panel (UHD 620, scale 1.75) that made the cursor lag
 # badly, since the cursor moves with frame commits (2026-10-15).
@@ -507,6 +515,7 @@ default_pinned = true
 [[window_rule]]
 match.app_id = "^com[.]freerdp[.]client[.]sdl3$"
 default_maximize_to_edges = true
+default_workspace = 2
 
 # Keep game menus inside their window; a focus or workspace keybind releases the pointer.
 # [[window_rule]]
