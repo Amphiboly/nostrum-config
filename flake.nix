@@ -56,6 +56,14 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Claude Desktop (home/modules/chat/claude-desktop.nix), repackaged
+    # from Anthropic's apt .deb; not in nixpkgs, no binary cache. Its
+    # package set allows unfree itself, so following ours needs no
+    # allowUnfree change and spares a second nixpkgs.
+    claude-desktop = {
+      url = "github:tomsch/claude-desktop-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Impermanence (IMPERMANENCE-PLAN.md, modules/nixos/impermanence.nix):
     # bind mounts and symlinks from /persist. It has no inputs to follow.
     preservation.url = "github:nix-community/preservation";
