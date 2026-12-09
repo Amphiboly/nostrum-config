@@ -24,8 +24,15 @@
 # differs: example.toml spells out most defaults and the asset doesn't,
 # and a `merged` export (--merged) mostly shows that instead.
 #
-# Umbriel, and both programs with --since: plain diffs. assets/rik/umbriel.toml
-# follows the example's order and comments, and an example compared with an
+# Umbriel, mine-vs-example: rik's config is Nix since 2026-12-08
+# (programs.umbriel.settings in umbriel-rik.nix), so "mine" is the
+# generated config.toml, built from the working tree; guest's is still
+# assets/guest/umbriel.toml. The generated file has sorted keys and no
+# comments, so both sides are parsed (builtins.fromTOML) and diffed as
+# sorted JSON. Comments are lost, so this shows values that differ, not
+# options the example only mentions; for those, use --since.
+#
+# Both programs with --since: plain diffs. An example compared with an
 # older copy of itself needs no normalising.
 
 set -euo pipefail
@@ -71,6 +78,11 @@ normalise_noctalia() { # in out
     "$noctalia_bin" config export "$mode" >"$2"
 }
 
+normalise_umbriel() { # in out
+  nix eval --impure --json --expr "builtins.fromTOML (builtins.readFile $1)" |
+    jq -S . >"$2"
+}
+
 # diff -y that doesn't trip set -e on "files differ".
 show_diff() { # label-a a label-b b
   printf '%s  | %s\n' "$1" "$3"
@@ -106,6 +118,10 @@ run() { # program
   fi
 
   local mine=assets/$user/$p.toml
+  if [[ $p == umbriel && ! -f $mine ]]; then
+    mine=$(nix build --no-link --print-out-paths --impure --expr \
+      "(builtins.getFlake (toString ./.)).homeConfigurations.$user.config.xdg.configFile.\"umbriel/config.toml\".source")
+  fi
   [[ -f $mine ]] || { echo "no $mine" >&2; exit 1; }
   if [[ $p == noctalia ]]; then
     noctalia_bin=$(nix build --no-link --print-out-paths --inputs-from . noctalia)/bin/noctalia
@@ -114,7 +130,10 @@ run() { # program
     show_diff "example.toml (exported, $mode)" "$tmp/example.toml" \
       "$mine (exported, $mode)" "$tmp/mine.toml"
   else
-    show_diff "${example[$p]}" "$ex" "$mine" "$mine"
+    normalise_umbriel "$ex" "$tmp/example.json"
+    normalise_umbriel "$mine" "$tmp/mine.json"
+    show_diff "${example[$p]} (as JSON)" "$tmp/example.json" \
+      "$user's config (as JSON)" "$tmp/mine.json"
   fi
 }
 

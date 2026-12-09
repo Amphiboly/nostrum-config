@@ -16,7 +16,7 @@
 # name. Dynamic workspaces always keep one empty workspace last on each
 # output, so the wrapper switches to that one and the window opens there.
 # Outside Umbriel `umbriel workspaces` fails and it just runs
-# sdl-freerdp. Fullscreen comes from the window rule in umbriel.toml.
+# sdl-freerdp. Fullscreen comes from the window rule in umbriel-rik.nix.
 #
 # The wrapper also makes SDL3 prefer Wayland: left to itself, sdl-freerdp
 # came up under Xwayland. An X11 window can't ask the compositor to pass

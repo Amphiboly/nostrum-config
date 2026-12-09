@@ -127,7 +127,7 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   exception. Then uncomment it and drop the comment.
 
 ### Umbriel ignores `default_fullscreen` for sdl-freerdp
-- **Where:** `assets/rik/umbriel.toml`
+- **Where:** `home/modules/desktop-integration/umbriel-rik.nix` (window_rule for sdl-freerdp)
 - **What:** the window rule uses `default_maximize_to_edges` instead, and
   Ctrl+Alt+Return switches to real fullscreen.
 - **Upstream:** noctalia-dev/umbriel#422, open as of 2026-10-12.
