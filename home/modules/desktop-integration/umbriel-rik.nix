@@ -26,6 +26,7 @@
 # the panel is cycled. `umbriel` itself comes from the system profile
 # (modules/nixos/desktop/umbriel.nix), hence package = null below.
 {
+  lib,
   pkgs,
   inputs,
   ...
@@ -41,6 +42,14 @@
     action = "spawn noctalia msg ${cmd}";
     allow_when_locked = true;
   };
+  # Workspace binds by position on the current output. Since Umbriel 1.0 a
+  # bare number is a workspace *name* ("workspace-switch 3" fails with
+  # "unknown workspace: 3" unless one is named 3); positions need --index.
+  # Mod+N switches, Mod+Shift+N moves the focused window there.
+  workspaceBinds = lib.listToAttrs (lib.concatMap (n: [
+    (lib.nameValuePair "Mod+${n}" "workspace-switch --index ${n}")
+    (lib.nameValuePair "Mod+Shift+${n}" "window-move-to-workspace --index ${n}")
+  ]) (map toString (lib.range 1 9)));
 in {
   imports = [inputs.umbriel.homeModules.default];
 
@@ -91,140 +100,129 @@ in {
       # Defining this table replaces the built-in bind set, so every bind
       # that should stay available is listed here.
       # https://docs.noctalia.dev/umbriel/keybinds/ and .../actions/
-      keybinds = {
-        # Applications and session
-        "Mod+Return" = once "spawn kitty";
-        "Mod" = "spawn noctalia msg panel-toggle launcher";
-        # allow_when_inhibited keeps Mod+Q and Mod+1 working while
-        # shortcuts are passed through to the focused window. sdl-freerdp
-        # runs as a native Wayland client (SDL_VIDEO_DRIVER, set in its
-        # wrapper in sdl-freerdp.nix) and asks for passthrough itself, so
-        # Ctrl+Shift+Space reaches 1Password in an RDP session without a
-        # toggle. Mod+Shift+Escape switches passthrough off there, or
-        # forces it on for windows that can't ask (Xwayland clients).
-        "Mod+Q" = once "window-close" // {allow_when_inhibited = true;};
-        "Mod+Escape" = "session-quit";
-        "Mod+Shift+Escape" = once "shortcuts-inhibit-toggle" // {allow_when_inhibited = true;};
-        # 1Password Quick Access. As a native Wayland client
-        # (NIXOS_OZONE_WL) 1Password can't grab its own global shortcut,
-        # so the compositor owns the key and asks the running app to open
-        # the panel.
-        "Ctrl+Shift+Space" = once "spawn 1password --quick-access";
+      keybinds =
+        {
+          # Applications and session
+          "Mod+Return" = once "spawn kitty";
+          "Mod" = "spawn noctalia msg panel-toggle launcher";
+          # allow_when_inhibited keeps Mod+Q and Mod+1 working while
+          # shortcuts are passed through to the focused window. sdl-freerdp
+          # runs as a native Wayland client (SDL_VIDEO_DRIVER, set in its
+          # wrapper in sdl-freerdp.nix) and asks for passthrough itself, so
+          # Ctrl+Shift+Space reaches 1Password in an RDP session without a
+          # toggle. Mod+Shift+Escape switches passthrough off there, or
+          # forces it on for windows that can't ask (Xwayland clients).
+          "Mod+Q" = once "window-close" // {allow_when_inhibited = true;};
+          "Mod+Escape" = "session-quit";
+          "Mod+Shift+Escape" = once "shortcuts-inhibit-toggle" // {allow_when_inhibited = true;};
+          # 1Password Quick Access. As a native Wayland client
+          # (NIXOS_OZONE_WL) 1Password can't grab its own global shortcut,
+          # so the compositor owns the key and asks the running app to open
+          # the panel.
+          "Ctrl+Shift+Space" = once "spawn 1password --quick-access";
 
-        # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel
-        "XF86AudioRaiseVolume" = shell "volume-up";
-        "XF86AudioLowerVolume" = shell "volume-down";
-        "XF86AudioMute" = shell "volume-mute" // {repeat = false;};
-        "XF86AudioPlay" = shell "media toggle" // {repeat = false;};
-        "XF86AudioNext" = shell "media next";
-        "XF86AudioPrev" = shell "media previous";
-        "XF86MonBrightnessUp" = shell "brightness-up";
-        "XF86MonBrightnessDown" = shell "brightness-down";
+          # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel
+          "XF86AudioRaiseVolume" = shell "volume-up";
+          "XF86AudioLowerVolume" = shell "volume-down";
+          "XF86AudioMute" = shell "volume-mute" // {repeat = false;};
+          "XF86AudioPlay" = shell "media toggle" // {repeat = false;};
+          "XF86AudioNext" = shell "media next";
+          "XF86AudioPrev" = shell "media previous";
+          "XF86MonBrightnessUp" = shell "brightness-up";
+          "XF86MonBrightnessDown" = shell "brightness-down";
 
-        # Focus and movement. The -or-output variants carry focus onto the
-        # neighbouring monitor at the layout's edge; with one output they
-        # act as plain window-focus-*.
-        "Mod+Left" = "window-focus-or-output-left";
-        "Mod+Down" = "window-focus-or-output-down";
-        "Mod+Up" = "window-focus-or-output-up";
-        "Mod+Right" = "window-focus-or-output-right";
-        "Mod+H" = "window-focus-or-output-left";
-        "Mod+J" = "window-focus-or-output-down";
-        "Mod+K" = "window-focus-or-output-up";
-        "Mod+L" = "window-focus-or-output-right";
-        "Mod+F1" = "window-focus-next";
-        "Mod+Shift+Left" = "column-move-left";
-        "Mod+Shift+Down" = "window-move-down";
-        "Mod+Shift+Up" = "window-move-up";
-        "Mod+Shift+Right" = "column-move-right";
+          # Focus and movement. The -or-output variants carry focus onto the
+          # neighbouring monitor at the layout's edge; with one output they
+          # act as plain window-focus-*.
+          "Mod+Left" = "window-focus-or-output-left";
+          "Mod+Down" = "window-focus-or-output-down";
+          "Mod+Up" = "window-focus-or-output-up";
+          "Mod+Right" = "window-focus-or-output-right";
+          "Mod+H" = "window-focus-or-output-left";
+          "Mod+J" = "window-focus-or-output-down";
+          "Mod+K" = "window-focus-or-output-up";
+          "Mod+L" = "window-focus-or-output-right";
+          "Mod+F1" = "window-focus-next";
+          "Mod+Shift+Left" = "column-move-left";
+          "Mod+Shift+Down" = "window-move-down";
+          "Mod+Shift+Up" = "window-move-up";
+          "Mod+Shift+Right" = "column-move-right";
 
-        # Multi-monitor. Mod+Grave cycles focus through outputs and wraps,
-        # so it reaches the laptop panel even when focus is stranded on an
-        # external monitor that has been switched off.
-        "Mod+Grave" = "output-focus-next";
-        "Mod+Shift+Grave" = "window-move-to-output-next";
-        "Mod+Ctrl+Shift+Left" = "column-move-to-output-left";
-        "Mod+Ctrl+Shift+Right" = "column-move-to-output-right";
-        # Relight an external monitor that stayed dark after the idle blank
-        # or a hotplug (script and reason in the header).
-        "Mod+Shift+O" = once "spawn umbriel-outputs-reset";
+          # Multi-monitor. Mod+Grave cycles focus through outputs and wraps,
+          # so it reaches the laptop panel even when focus is stranded on an
+          # external monitor that has been switched off.
+          "Mod+Grave" = "output-focus-next";
+          "Mod+Shift+Grave" = "window-move-to-output-next";
+          "Mod+Ctrl+Shift+Left" = "column-move-to-output-left";
+          "Mod+Ctrl+Shift+Right" = "column-move-to-output-right";
+          # Relight an external monitor that stayed dark after the idle blank
+          # or a hotplug (script and reason in the header).
+          "Mod+Shift+O" = once "spawn umbriel-outputs-reset";
 
-        "Mod+C" = "column-center";
-        "Mod+Shift+C" = "window-center";
+          "Mod+C" = "column-center";
+          "Mod+Shift+C" = "window-center";
 
-        # Window state and layout
-        "Mod+T" = once "window-toggle-floating";
-        "Mod+Shift+T" = once "window-focus-switch-floating";
-        "Mod+P" = once "window-toggle-pinned";
-        "Mod+M" = once "window-toggle-maximize-to-edges";
-        "Mod+F" = once "window-toggle-fullscreen";
-        "Mod+Ctrl+F" = once "window-toggle-maximize";
-        "Mod+Alt+F" = once "window-toggle-windowed-fullscreen";
-        "Mod+R" = "window-cycle-primary-extent";
-        "Mod+Shift+R" = "window-cycle-primary-extent-back";
-        "Mod+Minus" = "window-modify-primary-extent -0.02";
-        "Mod+Equal" = "window-modify-primary-extent +0.02";
-        "Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02";
-        "Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02";
-        "Mod+Comma" = "window-consume-left";
-        "Mod+Period" = "window-consume-right";
-        "Mod+Ctrl+Comma" = "window-consume-from-left";
-        "Mod+Ctrl+Period" = "window-consume-from-right";
-        "Mod+W" = once "column-toggle-tabbed";
-        "Mod+Alt+Right" = "column-focus-tab-next";
-        "Mod+Alt+Left" = "column-focus-tab-previous";
-        "Mod+WheelUp" = "window-focus-left";
-        "Mod+WheelDown" = "window-focus-right";
-        # Magnify the output under the pointer, following it.
-        "Mod+Ctrl+WheelUp" = "zoom-in";
-        "Mod+Ctrl+WheelDown" = "zoom-out";
-        "Mod+O" = once "overview-toggle";
-        # Noctalia's window switcher. `hold` makes a quick tap flip to the
-        # previous window; holding Alt keeps the overlay open, with Tab and
-        # Shift+Tab cycling. Style (carousel/compact) is
-        # [shell.window_switcher] in assets/rik/noctalia.toml.
-        "Alt+Tab" = once "spawn noctalia msg window-switcher hold";
+          # Window state and layout
+          "Mod+T" = once "window-toggle-floating";
+          "Mod+Shift+T" = once "window-focus-switch-floating";
+          "Mod+P" = once "window-toggle-pinned";
+          "Mod+M" = once "window-toggle-maximize-to-edges";
+          "Mod+F" = once "window-toggle-fullscreen";
+          "Mod+Ctrl+F" = once "window-toggle-maximize";
+          "Mod+Alt+F" = once "window-toggle-windowed-fullscreen";
+          "Mod+R" = "window-cycle-primary-extent";
+          "Mod+Shift+R" = "window-cycle-primary-extent-back";
+          "Mod+Minus" = "window-modify-primary-extent -0.02";
+          "Mod+Equal" = "window-modify-primary-extent +0.02";
+          "Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02";
+          "Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02";
+          "Mod+Comma" = "window-consume-left";
+          "Mod+Period" = "window-consume-right";
+          "Mod+Ctrl+Comma" = "window-consume-from-left";
+          "Mod+Ctrl+Period" = "window-consume-from-right";
+          "Mod+W" = once "column-toggle-tabbed";
+          "Mod+Alt+Right" = "column-focus-tab-next";
+          "Mod+Alt+Left" = "column-focus-tab-previous";
+          "Mod+WheelUp" = "window-focus-left";
+          "Mod+WheelDown" = "window-focus-right";
+          # Magnify the output under the pointer, following it.
+          "Mod+Ctrl+WheelUp" = "zoom-in";
+          "Mod+Ctrl+WheelDown" = "zoom-out";
+          "Mod+O" = once "overview-toggle";
+          # Noctalia's window switcher. `hold` makes a quick tap flip to the
+          # previous window; holding Alt keeps the overlay open, with Tab and
+          # Shift+Tab cycling. Style (carousel/compact) is
+          # [shell.window_switcher] in assets/rik/noctalia.toml.
+          "Alt+Tab" = once "spawn noctalia msg window-switcher hold";
 
-        # Workspaces. Move the whole workspace, keeping its name, layout,
-        # and windows.
-        "Mod+Ctrl+Page_Down" = "workspace-move-to-output-next";
-        "Mod+Ctrl+Page_Up" = "workspace-move-to-output-previous";
-        # Swap the active workspace's windows with workspace 3, keeping
-        # their layout. Names stay in place.
-        "Mod+Ctrl+3" = "workspace-swap 3";
-        # allow_when_inhibited so there is always a way back.
-        "Mod+1" = {
-          action = "workspace-switch 1";
-          allow_when_inhibited = true;
-        };
-        "Mod+2" = "workspace-switch 2";
-        "Mod+3" = "workspace-switch 3";
-        "Mod+4" = "workspace-switch 4";
-        "Mod+5" = "workspace-switch 5";
-        "Mod+6" = "workspace-switch 6";
-        "Mod+7" = "workspace-switch 7";
-        "Mod+8" = "workspace-switch 8";
-        "Mod+9" = "workspace-switch 9";
-        "Mod+Shift+1" = "window-move-to-workspace 1";
-        "Mod+Shift+2" = "window-move-to-workspace 2";
-        "Mod+Shift+3" = "window-move-to-workspace 3";
-        "Mod+Shift+4" = "window-move-to-workspace 4";
-        "Mod+Shift+5" = "window-move-to-workspace 5";
-        "Mod+Shift+6" = "window-move-to-workspace 6";
-        "Mod+Shift+7" = "window-move-to-workspace 7";
-        "Mod+Shift+8" = "window-move-to-workspace 8";
-        "Mod+Page_Up" = "workspace-previous";
-        "Mod+Page_Down" = "workspace-next";
-        "Mod+Shift+Page_Up" = "window-move-to-workspace-previous";
-        "Mod+Shift+Page_Down" = "window-move-to-workspace-next";
-        "Mod+F2" = "workspace-set-layout toggle";
+          # Workspaces. Move the whole workspace, keeping its name, layout,
+          # and windows.
+          "Mod+Ctrl+Page_Down" = "workspace-move-to-output-next";
+          "Mod+Ctrl+Page_Up" = "workspace-move-to-output-previous";
+          # Swap the active workspace's windows with workspace 3, keeping
+          # their layout. Names stay in place.
+          "Mod+Ctrl+3" = "workspace-swap --index 3";
+          # Mod+1 also while shortcuts are inhibited (RDP), so there is
+          # always a way back; the rest of Mod+N / Mod+Shift+N come from
+          # workspaceBinds, merged in below.
+          "Mod+1" = {
+            action = "workspace-switch --index 1";
+            allow_when_inhibited = true;
+          };
+          "Mod+Page_Up" = "workspace-previous";
+          "Mod+Page_Down" = "workspace-next";
+          "Mod+Shift+Page_Up" = "window-move-to-workspace-previous";
+          "Mod+Shift+Page_Down" = "window-move-to-workspace-next";
+          "Mod+F2" = "workspace-set-layout toggle";
 
-        # Scratchpad
-        "Mod+Shift+Space" = once "window-move-to-scratchpad";
-        "Mod+Space" = "scratchpad-toggle";
-        "Mod+Ctrl+Space" = once "window-restore-from-scratchpad";
-        "Mod+Tab" = "scratchpad-focus-next";
-      };
+          # Scratchpad
+          "Mod+Shift+Space" = once "window-move-to-scratchpad";
+          "Mod+Space" = "scratchpad-toggle";
+          "Mod+Ctrl+Space" = once "window-restore-from-scratchpad";
+          "Mod+Tab" = "scratchpad-focus-next";
+        }
+        # The explicit binds above win (Mod+1's allow_when_inhibited).
+        // lib.removeAttrs workspaceBinds ["Mod+1"];
 
       layout = {
         # 1.0 and 2.0 for wide scrolling columns (Umbriel #569, from rik's
