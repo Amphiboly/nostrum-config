@@ -78,8 +78,11 @@ normalise_noctalia() { # in out
     "$noctalia_bin" config export "$mode" >"$2"
 }
 
+# unsafeDiscardStringContext: the generated config names store paths (the
+# effects), and fromTOML refuses a string that refers to the store.
 normalise_umbriel() { # in out
-  nix eval --impure --json --expr "builtins.fromTOML (builtins.readFile $1)" |
+  nix eval --impure --json --expr \
+    "builtins.fromTOML (builtins.unsafeDiscardStringContext (builtins.readFile $1))" |
     jq -S . >"$2"
 }
 

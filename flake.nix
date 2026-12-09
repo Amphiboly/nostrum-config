@@ -104,6 +104,12 @@
     # upstream CI has built and tested.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     umbriel.url = "github:noctalia-dev/umbriel";
+    # Community GLSL effects for Umbriel (home/modules/desktop-integration/
+    # umbriel-effects-rik.nix). Not a flake: just files, used from the store.
+    community-umbriel-shaders = {
+      url = "github:noctalia-dev/community-umbriel-shaders";
+      flake = false;
+    };
   };
 
   outputs = {

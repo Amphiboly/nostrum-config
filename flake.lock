@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "community-umbriel-shaders": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796162800,
+        "narHash": "sha256-SAyx5D+t+A4ACpFaghkqGODFdsIfeNWyOaGUYWZSQbM=",
+        "owner": "noctalia-dev",
+        "repo": "community-umbriel-shaders",
+        "rev": "f90bedc2accae4349425e15a5306454eef661f64",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "community-umbriel-shaders",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1789760033,
@@ -361,6 +377,7 @@
     "root": {
       "inputs": {
         "claude-desktop": "claude-desktop",
+        "community-umbriel-shaders": "community-umbriel-shaders",
         "disko": "disko",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
