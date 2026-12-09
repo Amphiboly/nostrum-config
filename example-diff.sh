@@ -24,10 +24,9 @@
 # differs: example.toml spells out most defaults and the asset doesn't,
 # and a `merged` export (--merged) mostly shows that instead.
 #
-# Umbriel, mine-vs-example: rik's config is Nix since 2026-12-08
-# (programs.umbriel.settings in umbriel-rik.nix), so "mine" is the
-# generated config.toml, built from the working tree; guest's is still
-# assets/guest/umbriel.toml. The generated file has sorted keys and no
+# Umbriel, mine-vs-example: both users' configs are Nix since 2026-12-08
+# (programs.umbriel.settings in umbriel-<user>.nix), so "mine" is the
+# generated config.toml, built from the working tree. It has sorted keys and no
 # comments, so both sides are parsed (builtins.fromTOML) and diffed as
 # sorted JSON. Comments are lost, so this shows values that differ, not
 # options the example only mentions; for those, use --since.

@@ -8,7 +8,7 @@
 # examples were not carried over. Upstream's examples/config.toml (see
 # ./example-diff.sh umbriel) is the catalogue of options. Shader effects
 # are in umbriel-effects-rik.nix, which adds to the same settings.
-# guest still has its own TOML copy (umbriel-guest.nix).
+# guest's config is separate (umbriel-guest.nix).
 #
 # The generated file sorts keys within a table; lists (window_rule,
 # layer_rule, include files) keep the order written here, which is the
