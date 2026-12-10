@@ -88,6 +88,7 @@
   # Keep in step with KNOWN-ISSUES.md section 2.
   patchPins = {
     cups = "2.4.20"; # OpenPrinting/cups#1751, printing.nix
+    "linuxPackages_latest.nvidiaPackages.stable" = "620.73.04"; # NVIDIA/open-gpu-kernel-modules#1507, dgpu.nix
   };
   patchPinLines = lib.mapAttrsToList (name: version: "${name} ${version}") patchPins;
 
