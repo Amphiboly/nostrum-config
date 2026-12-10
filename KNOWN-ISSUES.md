@@ -42,7 +42,8 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   what beat udev on datum), or something holds the card open.
 - **2026-12-10:** offload works; runtime D3 read `Not supported` with
   the A500 stuck in D0. Cause and fix in section 2, "NVIDIA open modules:
-  runtime D3 broken on Linux 7.3".
+  runtime D3 broken on Linux 7.3". Patched; D3cold confirmed after a
+  reboot the same day.
 
 ### Fingerprint reader in the greeter and lock screen
 - **Where:** `modules/nixos/fingerprint.nix`,
@@ -179,6 +180,8 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   only. With the GPL-only `userspace_init_fs` export present, the patch opens
   the file under `scoped_with_init_fs()`. Only the kernel module is rebuilt;
   userspace and the GSP firmware stay as cached.
+- **Verified (2026-12-10, after the reboot):** `Runtime D3 status: Enabled
+  (fine-grained)`, `Video Memory: Off`, `power_state` `D3cold`.
 - **Watched by:** `patchPins` in `modules/nixos/nightly-upgrade.nix`. When
   nixpkgs moves past 620.73.04, the version guard in `dgpu.nix` leaves the
   patch out by itself, and the nightly report flags the pin.
