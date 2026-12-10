@@ -30,5 +30,10 @@
   };
   users.groups.nixremote = {};
 
+  # ssh.nix allows only rik; without this sshd refuses nixremote before it
+  # looks at the key ("Permission denied (publickey)", 2026-12-10). The
+  # module merges this list with ssh.nix's.
+  services.openssh.settings.AllowUsers = ["nixremote"];
+
   nix.settings.trusted-users = ["root" "nixremote"];
 }
