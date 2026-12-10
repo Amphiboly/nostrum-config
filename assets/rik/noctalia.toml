@@ -1,5 +1,5 @@
 [accessibility]
-ui_scale = 1.0000000074505806
+ui_scale = 0.7500000037252903
 
 [bar]
 order = [ "default" ]
@@ -18,7 +18,7 @@ order = [ "default" ]
     margin_edge = 6
     margin_ends = 10
     radius = 4
-    scale = 1.0000000074505806
+    scale = 0.7500000037252903
     shadow = false
     start = [ "launcher", "group:g3", "spacer_5", "workspaces", "spacer_4", "bar", "spacer_8", "menubar" ]
     thickness = 25
@@ -165,6 +165,7 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-2", "loc
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
         show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
@@ -193,6 +194,7 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-2", "loc
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
         show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
@@ -220,11 +222,11 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-2", "loc
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 1097.0
-    cy = 1098.031494140625
+    cx = 822.5
+    cy = 914.7296142578125
     output = "eDP-1"
-    placement_height = 1234.0
-    placement_width = 2194.0
+    placement_height = 1028.0
+    placement_width = 1645.0
     rotation = 0.0
     type = "login_box"
 
@@ -240,6 +242,7 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-2", "loc
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
         show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
@@ -321,6 +324,7 @@ disk_free_activity_threshold = 79
 builtin = "Catppuccin"
 community_palette = "Noctalia legacy"
 mode = "light"
+pure_black_dark = true
 source = "wallpaper"
 wallpaper_scheme = "m3-monochrome"
 
