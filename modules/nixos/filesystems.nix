@@ -57,6 +57,10 @@ _: {
     # of churn. As a nested subvolume it's left out of btrbk's hourly @home
     # snapshots, which would otherwise keep old cache files for weeks. 'v'
     # only creates it if the path doesn't exist yet.
+    # ~/.cache first: on a fresh home tmpfiles would otherwise create the
+    # missing parent as root, and Home Manager then fails on
+    # ~/.cache/nix-index before making any links (first boot, 2026-12-10).
+    "d /home/rik/.cache 0755 rik rik -"
     "v /home/rik/.cache/rclone 0700 rik rik -"
     # Automatically ensures /mnt/btrfs-root/.snapshots/home exists with
     # secure root-only permissions (0700) on every single boot sequence [a].
