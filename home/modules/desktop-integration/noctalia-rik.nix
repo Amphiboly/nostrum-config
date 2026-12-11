@@ -18,6 +18,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }: {
@@ -27,10 +28,28 @@
   # Noctalia's settings brings one back, this still wins. A font chosen in
   # Noctalia's own Settings at runtime lands in
   # ~/.local/state/noctalia/settings.toml, which overrides both.
-  programs.noctalia.settings =
+  #
+  # The values that name the machine (the nix-monitor update button, the
+  # nix-status widget's flake) come from the hostname, not the asset, so the
+  # asset is the same for datum and nostrum and a cherry-pick between
+  # datum-config and nostrum-config can't carry one host's paths to the
+  # other (it did on 2026-12-10, through a re-export on nostrum whose live
+  # settings came from datum's home). A re-export brings them back into the
+  # asset; delete them there again, though these win either way.
+  programs.noctalia.settings = let
+    host = osConfig.networking.hostName;
+    flakeDir = "${config.home.homeDirectory}/Projects/${host}/${host}-config";
+  in
     lib.recursiveUpdate
     (builtins.fromTOML (builtins.readFile ../../../assets/rik/noctalia.toml))
-    {shell.font_family = config.theme.font.gui;};
+    {
+      shell.font_family = config.theme.font.gui;
+      plugin_settings."avivbintangaringga/nix-monitor".update_command = "cd ${flakeDir}/ && ./deploy.sh";
+      plugin_settings."mindnbytes/nix-status" = {
+        flake_dir = flakeDir;
+        nixos_configuration = host;
+      };
+    };
 
   # glow: the template renders ~/.config/glow/noctalia.json. Glow 3 doesn't
   # expand ~ or $VARS in a style path from its config file, so the README
