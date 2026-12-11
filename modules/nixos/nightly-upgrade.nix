@@ -23,12 +23,15 @@
 #   the new kernel, lived here briefly; it went with that kernel on
 #   2026-10-15. The kernel now comes from nixpkgs and cache.nixos.org.)
 # - Success: flake.lock is committed to local main as "flake lock
-#   (nightly)", naming the system it produced. Never pushed. A report goes
-#   to the same address (decided 2026-10-18: more mail is fine, procmail
-#   files it): the inputs that moved, then nvd's package and closure-size
-#   diff against the previous boot generation (what tonight added) and,
-#   when nostrum hasn't been rebooted since an earlier staging, against the
-#   running system too (everything the next reboot brings).
+#   (nightly)", naming the system it produced and (added 2026-12-11) the
+#   packages new, removed or changed in version against the previous boot
+#   generation (nvd's lists, without the closure size). Never pushed. A
+#   report goes to the same address (decided 2026-10-18: more mail is
+#   fine, procmail files it): the inputs that moved, then nvd's package
+#   and closure-size diff against the previous boot generation (what
+#   tonight added) and, when nostrum hasn't been rebooted since an earlier
+#   staging, against the running system too (everything the next reboot
+#   brings).
 # - Pinned inputs (added 2026-11-23): `nix flake update` never moves them,
 #   so the report ends with a check. Inputs locked to a release tag (any
 #   `ref` like v1.2.3 in flake.lock, found automatically) are compared
@@ -169,6 +172,18 @@
       nvd --color never diff "$running" "$out" 2>&1 | tee "$report/vs-running" || true
     fi
 
+    # For the commit message: nvd's version-change, added and removed
+    # sections, without the closure-size summary or the "[U.]  #01" columns.
+    # Against the previous boot generation, so a hand-run switch since the
+    # last night shows up here too.
+    if grep -q '^Closure size:' "$report/vs-prev"; then
+      pkg_changes=$(grep -E '^(Version changes|Added packages|Removed packages):|^\[[UDCAR].\]' "$report/vs-prev" \
+        | sed -E 's/^\[[A-Z].\] +#[0-9]+ +/  /' || true)
+      [ -n "$pkg_changes" ] || pkg_changes="No package versions changed."
+    else
+      pkg_changes="(nvd diff failed; see the journal)"
+    fi
+
     if [ "$prev" = "$out" ]; then
       echo "Already the current boot generation; nothing to stage."
     else
@@ -183,6 +198,8 @@
       git_ commit --quiet \
         -m "flake lock (nightly)" \
         -m "Updated, built and staged for next boot by nixos-nightly-upgrade on $(date -I). System: $out" \
+        -m "Packages vs the previous boot generation:" \
+        -m "$pkg_changes" \
         -- flake.lock
       committed=1
       echo "Committed: $(git_ log --oneline -1)"
