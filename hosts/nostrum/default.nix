@@ -99,6 +99,23 @@
     wipe = true;
   };
 
+  # UEFI dbx is kept out of fwupd (2026-12-11). nostrum's dbx is Microsoft's
+  # 20260707 list (291 entries) plus 156 older revocations appended under
+  # nostrum's own KEK (2026-12-10, conversion-plan.md phase 5; files in
+  # ~/dbx-append/). fwupd identifies dbx by checksum, can't match this
+  # list, and keeps offering "0 -> 20260707", which adds nothing but would
+  # still change PCR 7 and break the TPM2 + PIN unlock.
+  # For a genuinely newer dbx release: comment these out, rebuild,
+  # `fwupdmgr update 362301da643102b9f38477387e2193e57abaa590`, check that
+  # the dbx still holds the old 447 entries, reboot (LUKS passphrase once),
+  # re-enroll TPM2 with `--wipe-slot=tpm2`, then restore this setting.
+  # The three GUIDs are fwupd's UEFI dbx device's (`fwupdmgr get-devices`).
+  services.fwupd.daemonSettings.DisabledDevices = [
+    "b844d6d5-0977-5bd1-b88d-679a3233be89"
+    "f8ba2887-9411-5c36-9cee-88995bb39731"
+    "d07ff664-b0e1-5f4e-a723-d7fbcbfcb94f"
+  ];
+
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [
     inputs.nur.overlays.default
