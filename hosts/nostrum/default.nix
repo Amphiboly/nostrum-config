@@ -106,9 +106,12 @@
   # list, and keeps offering "0 -> 20260707", which adds nothing but would
   # still change PCR 7 and break the TPM2 + PIN unlock.
   # For a genuinely newer dbx release: comment these out, rebuild,
+  # `systemctl restart fwupd` (a switch rewrites fwupd.conf but doesn't
+  # restart the daemon, which reads it only at start),
   # `fwupdmgr update 362301da643102b9f38477387e2193e57abaa590`, check that
   # the dbx still holds the old 447 entries, reboot (LUKS passphrase once),
-  # re-enroll TPM2 with `--wipe-slot=tpm2`, then restore this setting.
+  # re-enroll TPM2 with `--wipe-slot=tpm2`, then restore this setting
+  # (rebuild and restart fwupd again).
   # The three GUIDs are fwupd's UEFI dbx device's (`fwupdmgr get-devices`).
   services.fwupd.daemonSettings.DisabledDevices = [
     "b844d6d5-0977-5bd1-b88d-679a3233be89"
