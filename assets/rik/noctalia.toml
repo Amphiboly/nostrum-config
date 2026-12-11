@@ -1,5 +1,5 @@
 [accessibility]
-ui_scale = 0.7500000037252903
+ui_scale = 1.0
 
 [bar]
 order = [ "default" ]
@@ -18,7 +18,7 @@ order = [ "default" ]
     margin_edge = 6
     margin_ends = 10
     radius = 4
-    scale = 0.7500000037252903
+    scale = 1.0
     shadow = false
     start = [ "launcher", "group:g3", "spacer_5", "workspaces", "spacer_4", "bar", "spacer_8", "menubar" ]
     thickness = 25

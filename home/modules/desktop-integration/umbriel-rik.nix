@@ -65,16 +65,20 @@ in {
       include.optional.files = ["noctalia.toml"];
 
       output = {
+        # nostrum's 2880x1800 panel is as wide as datum's 3840x2160 (34 cm),
+        # with three quarters of its pixels across: 4/3 here matches datum's
+        # 1.75 in physical size (1.75 * 2880 / 3840 = 1.31) and gives a whole
+        # 2160x1350 logical. 1.75 came over from datum-config (2026-12-10).
         eDP-1 = {
-          scale = 1.75;
+          scale = 4.0 / 3;
           position = [0 0];
         };
         # The LG ultrawide, by its config name (`umbriel outputs`), since
         # its connector moves between DP-1 and DP-2. Pinned to the right of
-        # the panel (3840 / 1.75 = 2194 logical px): a disable/enable cycle
+        # the panel (2880 / (4/3) = 2160 logical px): a disable/enable cycle
         # (umbriel-outputs-reset, Mod+Shift+O) otherwise re-places it at
         # 0,0 on top of eDP-1.
-        "LG Electronics LG ULTRAWIDE 0x00022572".position = [2194 0];
+        "LG Electronics LG ULTRAWIDE 0x00022572".position = [2160 0];
       };
 
       # Smaller blur radius than the built-in default.
