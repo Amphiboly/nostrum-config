@@ -37,10 +37,15 @@ in {
   # wildcard. On Ethernet, `datum` resolves to the wired address and the
   # scrape arrives there; with only the Wi-Fi rule it was refused.
   #
+  # Wi-Fi (2026-12-11): `wlp+` too. The rule named datum's card, wlp59s0;
+  # copied into nostrum-config, it never matched nostrum's wlp0s20f3, so
+  # Prometheus never scraped nostrum (refused in `journalctl -k`) until
+  # this change.
+  #
   # Away from home a host at this address could reach node_exporter;
   # that's read-only metrics on a private range, accepted.
   networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -i wlp59s0 -p tcp -s ${scraper} --dport ${toString port} -j nixos-fw-accept
+    iptables -A nixos-fw -i wlp+ -p tcp -s ${scraper} --dport ${toString port} -j nixos-fw-accept
     iptables -A nixos-fw -i enp+ -p tcp -s ${scraper} --dport ${toString port} -j nixos-fw-accept
   '';
 }
