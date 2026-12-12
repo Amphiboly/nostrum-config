@@ -192,7 +192,15 @@
     nixosConfigurations.nostrum = nixpkgs.lib.nixosSystem {
       inherit system;
       specialArgs = {inherit inputs;};
-      modules = [./hosts/nostrum];
+      modules = [
+        ./hosts/nostrum
+        # The commit this generation was built from, for
+        # `nixos-version --configuration-revision`: the full hash from a
+        # clean tree, "<hash>-dirty" from one with uncommitted changes
+        # (that hash is the last commit, not what was built), null when
+        # there's no git (e.g. a path: build of a Syncthing copy).
+        {system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;}
+      ];
     };
 
     # Standalone per-user configs: `home-manager switch --flake .#<user>`
