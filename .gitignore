@@ -1,4 +1,4 @@
- --- Nix / NixOS Build Output Tracks ---
+# --- Nix / NixOS Build Output Tracks ---
 result
 result-*
 .direnv/
@@ -10,7 +10,7 @@ result-*
 *~
 .DS_Store
 
---- Volatile Local Cache Keys ---
+# --- Volatile Local Cache Keys ---
 keys.txt
 
 # --- Never commit decrypted secrets ---
