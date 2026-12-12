@@ -365,7 +365,6 @@ disk_free_activity_threshold = 79
 builtin = "Catppuccin"
 community_palette = "Noctalia legacy"
 mode = "light"
-pure_black_dark = true
 source = "wallpaper"
 wallpaper_scheme = "m3-monochrome"
 
