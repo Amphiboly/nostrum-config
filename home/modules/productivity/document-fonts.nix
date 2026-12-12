@@ -7,8 +7,11 @@
 # safe to commit). msjh.ttc and times.ttf are proprietary Microsoft fonts
 # licensed only for use on Windows systems Rik owns, NOT for redistribution
 # -- their bytes must never enter git history or the Nix store. They live
-# gitignored on disk at assets/fonts/, and Home Manager just symlinks to
-# them out-of-store; OSFONTDIR points ConTeXt at the same directory.
+# outside the repo in ~/.local/share/fonts-private/ (with the bold and
+# light msjh variants), carried by the home backup and restored with the
+# home; Home Manager just symlinks to them out-of-store, and OSFONTDIR
+# points ConTeXt at the same directory. A fresh clone builds without them;
+# the links dangle until the files are back.
 {
   pkgs,
   lib,
@@ -16,7 +19,7 @@
   ...
 }: let
   fontAssetsDir = ../../../assets/fonts;
-  windowsFontsDir = config.home.homeDirectory + "/Projects/nostrum/nostrum-config/assets/fonts";
+  windowsFontsDir = config.home.homeDirectory + "/.local/share/fonts-private";
   windowsFontFiles = ["msjh.ttc" "times.ttf"];
 
   unifrakturMaguntia =
